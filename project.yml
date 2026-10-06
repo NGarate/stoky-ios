@@ -1,0 +1,85 @@
+# XcodeGen project definition. `xcodegen generate` writes Stoky.xcodeproj,
+# which is not committed: the diff of this file is the diff of the project.
+name: Stoky
+options:
+  bundleIdPrefix: es.accn
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "26.0"
+  developmentLanguage: es
+  generateEmptyDirectories: true
+
+configs:
+  Debug: debug
+  Release: release
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  StokyAPI:
+    path: Packages/StokyAPI
+  StokyCore:
+    path: Packages/StokyCore
+
+targets:
+  Stoky:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: StokyAPI
+      - package: StokyCore
+    configFiles:
+      Debug: Config/Debug.xcconfig
+      Release: Config/Release.xcconfig
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Stoky
+        CFBundleDevelopmentRegion: es
+        CFBundleLocalizations: [es, en]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Plain HTTP only for addresses on the local network (a development
+        # server on :3000, a LAN IP). A public hostname must be HTTPS and its
+        # certificate must be one the OS trusts. See docs/PLAN.md §2.5.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: "Stoky se conecta al servidor de tu casa cuando está en la misma red."
+        NSCameraUsageDescription: "La cámara lee códigos de barras y fotografía los tickets de compra."
+        NSPhotoLibraryUsageDescription: "Para elegir una foto de un ticket ya hecha."
+        BGTaskSchedulerPermittedIdentifiers:
+          - es.accn.stoky.refresh
+        UIBackgroundModes: [fetch]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/Stoky.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)es.accn.stoky
+    scheme:
+      testTargets:
+        - StokyTests
+      gatherCoverageData: true
+
+  StokyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [App/Tests]
+    dependencies:
+      - target: Stoky
