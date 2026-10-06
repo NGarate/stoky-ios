@@ -1,0 +1,30 @@
+# Builds the app and runs its unit tests on a simulator. Needs no signing: a
+# simulator build is unsigned, so this stays green on forks. Release signing
+# (TestFlight) is a separate workflow that needs the App Store Connect key in
+# repository secrets; see docs/PLAN.md, Phase 7.
+name: ios
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.0.app || ls /Applications | grep Xcode
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate the project
+        run: xcodegen generate
+      - name: Build and test
+        run: |
+          xcodebuild test \
+            -project Stoky.xcodeproj \
+            -scheme Stoky \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || exit ${PIPESTATUS[0]}
