@@ -1,0 +1,40 @@
+# Xcode
+*.xcodeproj/
+!*.xcodeproj/project.pbxproj
+*.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/*/.build/
+Packages/*/.swiftpm/
+Package.resolved
+!/Package.resolved
+
+# Generated
+App/Generated/
+fastlane/report.xml
+fastlane/screenshots/
+fastlane/test_output/
+
+# Secrets — the signing identity, the App Store Connect key, never here
+*.p12
+*.p8
+*.mobileprovision
+.env
+.env.*
+!.env.example
+
+# OS and editors
+.DS_Store
+.claude/
+Config/Local.xcconfig
