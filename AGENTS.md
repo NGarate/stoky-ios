@@ -6,7 +6,7 @@ moves lives in the owners below.
 
 | Need | Read |
 |---|---|
-| What is being built, in what order, what "done" means | [`docs/PLAN.md`](docs/PLAN.md) (Spanish rendering: [`docs/PLAN.es.md`](docs/PLAN.es.md)) |
+| What is being built, in what order, what "done" means | [`docs/PLAN.md`](docs/PLAN.md) |
 | What the server actually speaks | [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) |
 | Why these choices, what peers do | [`docs/RESEARCH.md`](docs/RESEARCH.md) |
 | What is true right now, measured | [`docs/STATUS.md`](docs/STATUS.md) |
