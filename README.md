@@ -10,7 +10,8 @@ own.
 **Status: foundations.** The wire layer and the offline rules are written and
 tested; the app shell exists and has not yet been built on a Mac. See
 [`docs/STATUS.md`](docs/STATUS.md) for what is measured and
-[`docs/PLAN.md`](docs/PLAN.md) for what comes next and why.
+[`docs/PLAN.md`](docs/PLAN.md) for what comes next and why
+(in Spanish: [`docs/PLAN.es.md`](docs/PLAN.es.md)).
 
 ## What is here
 
