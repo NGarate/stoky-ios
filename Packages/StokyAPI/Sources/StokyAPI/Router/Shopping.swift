@@ -14,6 +14,22 @@ public struct ShoppingItem: Codable, Hashable, Sendable, Identifiable {
     public var product: Product
     /// Only `shopping.getById` sends it; `storeId` is always there.
     public var store: Store?
+
+    /// For the row of an addition the server has not heard of yet.
+    public init(id: String, shoppingListId: String, productId: String, quantity: Double, unit: String? = nil,
+                isChecked: Bool = false, checkedAt: Date? = nil, storeId: String? = nil,
+                product: Product, store: Store? = nil) {
+        self.id = id
+        self.shoppingListId = shoppingListId
+        self.productId = productId
+        self.quantity = quantity
+        self.unit = unit
+        self.isChecked = isChecked
+        self.checkedAt = checkedAt
+        self.storeId = storeId
+        self.product = product
+        self.store = store
+    }
 }
 
 public struct ShoppingList: Codable, Hashable, Sendable, Identifiable {
@@ -38,6 +54,21 @@ public struct BuyListRow: Codable, Hashable, Sendable, Identifiable {
     public var listName: String
     public var stock: Double
     public var minStock: Double?
+
+    /// For the row of an addition the server has not heard of yet.
+    public init(id: String, name: String, quantity: Double, unit: String, isChecked: Bool = false,
+                productId: String, listId: String, listName: String, stock: Double, minStock: Double? = nil) {
+        self.id = id
+        self.name = name
+        self.quantity = quantity
+        self.unit = unit
+        self.isChecked = isChecked
+        self.productId = productId
+        self.listId = listId
+        self.listName = listName
+        self.stock = stock
+        self.minStock = minStock
+    }
 }
 
 /// `shoppingListQuerySchema`. Empty lists are included either way.

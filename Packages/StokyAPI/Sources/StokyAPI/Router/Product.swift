@@ -24,6 +24,28 @@ public struct Product: Codable, Hashable, Sendable, Identifiable {
     public var stockEntries: [StockEntry]?
     /// Newest first. Only `getById` and `price.getProductPrices` send them.
     public var priceRecords: [PriceRecord]?
+
+    /// For the row of an addition the server has not heard of yet, whose
+    /// product may be known only by name.
+    public init(id: String, name: String, barcode: String? = nil, brand: String? = nil, category: String? = nil,
+                imageUrl: String? = nil, defaultUnit: String, minStock: Double? = nil,
+                openFoodFactsData: JSONValue? = nil, createdAt: Date, updatedAt: Date, totalStock: Double? = nil,
+                stockEntries: [StockEntry]? = nil, priceRecords: [PriceRecord]? = nil) {
+        self.id = id
+        self.name = name
+        self.barcode = barcode
+        self.brand = brand
+        self.category = category
+        self.imageUrl = imageUrl
+        self.defaultUnit = defaultUnit
+        self.minStock = minStock
+        self.openFoodFactsData = openFoodFactsData
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.totalStock = totalStock
+        self.stockEntries = stockEntries
+        self.priceRecords = priceRecords
+    }
 }
 
 /// `productPaginationSchema`. The cursor is the previous page's `nextCursor`.
