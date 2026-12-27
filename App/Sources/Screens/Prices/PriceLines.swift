@@ -6,6 +6,7 @@ import SwiftUI
 /// Alone in its file: Swift Charts is all that needs a Mac to be checked.
 struct PriceLines: View {
     let chart: PricesChart
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private static let colours: [Color] = [.stokySeries1, .stokySeries2, .stokySeries3, .stokySeries4]
     /// What VoiceOver calls the axes and the lines.
@@ -48,7 +49,9 @@ struct PriceLines: View {
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine(stroke: Self.hairline).foregroundStyle(Color.stokyBorder)
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).foregroundStyle(Color.stokyMutedForeground)
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated),
+                               collisionResolution: .greedy(minimumSpacing: Spacing.s))
+                    .foregroundStyle(Color.stokyMutedForeground)
             }
         }
         .chartYAxis {
@@ -62,6 +65,8 @@ struct PriceLines: View {
             }
         }
         .frame(height: 320)
+        // The topmost price is centred on its line, so half of it is above the chart.
+        .padding(.top, typeSize.isAccessibilitySize ? Spacing.xl : 0)
     }
 
     /// The colour is a swatch and the name is ink: the colours tell lines

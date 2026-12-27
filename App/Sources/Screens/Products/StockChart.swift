@@ -24,7 +24,7 @@ struct StockChart: View {
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 3)) { _ in
                 AxisGridLine().foregroundStyle(Color.stokyBorder)
-                AxisValueLabel().foregroundStyle(Color.stokyMutedForeground)
+                AxisValueLabel(collisionResolution: .greedy(minimumSpacing: Spacing.s)).foregroundStyle(Color.stokyMutedForeground)
             }
         }
         .chartYAxis {
