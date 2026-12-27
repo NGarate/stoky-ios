@@ -11,12 +11,12 @@ struct LocationPicker: View {
     @Binding var locationId: String?
 
     @Environment(ReadCache.self) private var reads
-    @State private var locations = Loader(Procedures.Location.list)
+    @State private var locations = Loader(Procedures.Location.getTree)
     @State private var isOpen = false
     @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 48
 
     var body: some View {
-        let options = LocationOption.tree(locations.value ?? [])
+        let options = LocationOption.flatten(locations.value ?? [])
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Field(label: label, hint: hint) { box(options) }
             if isOpen { list(options) }

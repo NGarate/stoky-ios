@@ -2,37 +2,22 @@ import StokyAPI
 import Testing
 @testable import StokyCore
 
-/// `src/__tests__/unit/location-tree.test.ts` and `LocationPicker.test.tsx`.
+/// `src/__tests__/components/LocationPicker.test.tsx`.
 struct SharedPlacesTests {
-    private func location(_ id: String, in parent: String? = nil, holding count: Int? = nil) throws -> StorageLocation {
-        let row: JSONValue = ["id": .string(id), "name": .string(id.uppercased()), "parentId": parent.map(JSONValue.string) ?? .null,
-                              "_count": count.map { ["stockEntries": .number(Double($0))] } ?? .null]
-        return try Procedures.Location.list.decode([row])[0]
+    private func location(_ id: String, holding count: Int = 0, _ children: [JSONValue] = []) -> JSONValue {
+        ["id": .string(id), "name": .string(id.uppercased()), "parentId": nil,
+         "_count": ["stockEntries": .number(Double(count))], "children": .array(children)]
     }
 
-    @Test func aSoundTreeStaysAsItIs() throws {
-        let rows = try [location("kitchen"), location("fridge", in: "kitchen"), location("drawer", in: "fridge")]
-        #expect(LocationOption.drawnParents(rows) == ["fridge": "kitchen", "drawer": "fridge"])
-    }
-
-    @Test func aLoopGoesToTheTopAndWhatHangsBelowItStays() throws {
-        let rows = try [location("a", in: "b"), location("b", in: "a"), location("below", in: "a"), location("deep", in: "below")]
-        #expect(LocationOption.drawnParents(rows) == ["below": "a", "deep": "below"])
-        #expect(try LocationOption.drawnParents([location("self", in: "self")]).isEmpty)
-    }
-
-    @Test func anOrphanGoesToTheTop() throws {
-        #expect(try LocationOption.drawnParents([location("lost", in: "gone")]).isEmpty)
-    }
-
-    @Test func eachLocationIsFollowedByWhatIsInsideItAndNoneIsLost() throws {
-        let rows = try [location("shelf", in: "larder"), location("kitchen"), location("larder"),
-                    location("fridge", in: "kitchen", holding: 3), location("a", in: "b"), location("b", in: "a", holding: 0)]
-        let options = LocationOption.tree(rows)
-        #expect(options.map(\.id) == ["kitchen", "fridge", "larder", "shelf", "a", "b"])
-        #expect(options.map(\.ancestors.count) == [0, 1, 0, 1, 0, 0])
+    @Test func eachLocationIsFollowedByWhatIsInsideIt() throws {
+        let tree = try Procedures.Location.getTree.decode([
+            location("kitchen", [location("fridge", holding: 3, [location("drawer")])]), location("larder", [location("shelf")]),
+        ])
+        let options = LocationOption.flatten(tree)
+        #expect(options.map(\.id) == ["kitchen", "fridge", "drawer", "larder", "shelf"])
+        #expect(options.map(\.ancestors.count) == [0, 1, 2, 0, 1])
         #expect(options[1].path == "KITCHEN → FRIDGE (3)")
-        #expect(options[5].title == "B")
+        #expect(options[2].path == "KITCHEN → FRIDGE → DRAWER")
     }
 
     @Test func aShopIsMatchedAsTheSuggestionsAreAndAnythingElseIsNew() throws {

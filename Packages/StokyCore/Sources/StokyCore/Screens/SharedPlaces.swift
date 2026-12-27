@@ -33,33 +33,13 @@ public struct LocationOption: Identifiable, Hashable, Sendable {
     /// "Cocina → Nevera (3)"
     public var path: String { (ancestors + [title]).joined(separator: " → ") }
 
-    /// Each location followed by what is inside it, from `location.list`.
-    public static func tree(_ locations: [StorageLocation]) -> [LocationOption] {
-        let parents = drawnParents(locations)
-        let inside = Dictionary(grouping: locations) { parents[$0.id] }
-        func options(in parent: String?, _ ancestors: [String]) -> [LocationOption] {
-            (inside[parent] ?? []).flatMap { location in
-                let count = location.count?.stockEntries ?? 0
-                let title = count > 0 ? "\(location.name) (\(count))" : location.name
-                return [LocationOption(id: location.id, title: title, ancestors: ancestors)]
-                    + options(in: location.id, ancestors + [location.name])
-            }
-        }
-        return options(in: nil, [])
-    }
-
-    /// The parent each location is drawn under, none for the top level
-    /// (`drawnParents` in `src/lib/inventory/location-tree.ts`). One whose parent is
-    /// not there, or that is inside itself, goes to the top: every location is
-    /// drawn once, and walking down always ends.
-    static func drawnParents(_ locations: [StorageLocation]) -> [String: String] {
-        let parentOf = Dictionary(locations.map { ($0.id, $0.parentId) }, uniquingKeysWith: { first, _ in first })
-        return parentOf.compactMapValues(\.self).filter { id, parent in
-            guard parentOf[parent] != nil else { return false }
-            var seen: Set<String> = []
-            var above: String? = parent
-            while let current = above, current != id, seen.insert(current).inserted { above = parentOf[current] ?? nil }
-            return above != id
+    /// Each location followed by what is inside it, from `location.getTree`.
+    public static func flatten(_ tree: [StorageLocation], inside ancestors: [String] = []) -> [LocationOption] {
+        tree.flatMap { location in
+            let count = location.count?.stockEntries ?? 0
+            let title = count > 0 ? "\(location.name) (\(count))" : location.name
+            return [LocationOption(id: location.id, title: title, ancestors: ancestors)]
+                + flatten(location.children ?? [], inside: ancestors + [location.name])
         }
     }
 }
