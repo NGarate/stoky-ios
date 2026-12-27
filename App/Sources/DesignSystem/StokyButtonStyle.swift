@@ -55,7 +55,7 @@ private struct StokyButtonBody: View {
         configuration.label
             .font(style.size == .touch ? .title3.weight(.medium) : .stokySmallMedium)
             .underline(style.variant == .link)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(style.variant == .link ? .leading : .center)
             .padding(.horizontal, horizontalPadding)
             .padding(.vertical, style.size == .icon ? 0 : Spacing.s)
             .frame(minWidth: Metrics.minimumTarget, minHeight: minHeight, alignment: style.variant == .link ? .leading : .center)
