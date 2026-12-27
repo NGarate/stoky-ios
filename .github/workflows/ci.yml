@@ -1,0 +1,79 @@
+# Linux on every push; macOS, which is billed at ten times the price, only for
+# a pull request that changes what it compiles, and only once Linux passes.
+# The simulator build is unsigned, so no secret is involved.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Named explicitly, GitHub adds `-eo pipefail`; a container's default shell has no pipefail.
+    shell: bash
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    container: swift:6.4
+    timeout-minutes: 15
+    outputs:
+      app: ${{ steps.changes.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Test the packages
+        run: |
+          for package in StokyAPI StokyCore; do
+            swift test --package-path "Packages/$package" 2>&1 | tee "/tmp/$package.log"
+            grep -Eq '(Executed|Test run with) [1-9][0-9]* test' "/tmp/$package.log" \
+              || { echo "::error::$package ran no tests"; exit 1; }
+          done
+      - name: Parse the app's Swift
+        run: find App -name '*.swift' -print0 | xargs -0 swiftc -frontend -parse
+      - name: Look for changes that need Xcode
+        id: changes
+        if: github.event_name == 'pull_request'
+        # HEAD is the pull request merged into its base, HEAD^1.
+        run: |
+          changed=$(git -c safe.directory='*' diff --name-only HEAD^1 HEAD -- App Packages Config project.yml .github/workflows/ci.yml)
+          echo "app=${changed:+true}" >> "$GITHUB_OUTPUT"
+
+  ios:
+    needs: linux
+    if: needs.linux.outputs.app == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      XCODEGEN_VERSION: 2.49.1
+      XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that Xcode 27.2 is on the image
+        run: |
+          test -d "$DEVELOPER_DIR"
+          xcodebuild -version
+      - name: Generate the project
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+      - name: Build and test
+        run: |
+          xcodebuild test \
+            -project Stoky.xcodeproj \
+            -scheme Stoky \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 \
+            | xcbeautify --renderer github-actions --preserve-unbeautified
