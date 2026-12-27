@@ -12,13 +12,17 @@ struct Badge: View {
     var tone: Tone = .neutral
     var variant: Variant = .solid
     var glyph: Glyph?
+    /// A spinner before the words, for a receipt being read.
+    var isBusy = false
+    var density: Density = .default
 
     var body: some View {
         HStack(spacing: Spacing.s) {
+            if isBusy { ProgressView().controlSize(.mini).tint(tone.ink).accessibilityHidden(true) }
             if let glyph { GlyphImage(glyph, size: 16) }
             Text(text)
         }
-        .font(.stokySmallMedium)
+        .font(density.badge)
         .foregroundStyle(tone.ink)
         .padding(.horizontal, Spacing.s)
         .padding(.vertical, Spacing.xs)
@@ -37,9 +41,10 @@ struct Badge: View {
 struct StockStatusBadge: View {
     let state: Stock.State
     var onTintedRow = false
+    var density: Density = .default
 
     var body: some View {
-        Badge(text: words, tone: state.tone, variant: onTintedRow && state != .ok ? .outline : .solid)
+        Badge(text: words, tone: state.tone, variant: onTintedRow && state != .ok ? .outline : .solid, density: density)
     }
 
     private var words: String {
@@ -67,9 +72,10 @@ struct StockAmount: View {
 struct ExpiryStatusBadge: View {
     let days: Int
     var onTintedRow = false
+    var density: Density = .default
 
     var body: some View {
-        Badge(text: words, tone: tone, variant: onTintedRow ? .outline : .solid)
+        Badge(text: words, tone: tone, variant: onTintedRow ? .outline : .solid, density: density)
     }
 
     private var words: String {

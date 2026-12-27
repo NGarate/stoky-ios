@@ -13,6 +13,8 @@ nonisolated enum Metrics {
     static let badgeRadius: CGFloat = 4
     static let controlRadius: CGFloat = 6
     static let cardRadius: CGFloat = 8
+    /// The kitchen's cards.
+    static let touchCardRadius: CGFloat = 12
     static let primaryActionRadius: CGFloat = 16
 }
 
@@ -54,6 +56,7 @@ nonisolated enum Density {
 
     var pageTitle: Font { self == .touch ? .largeTitle.bold() : .stokyPageTitle }
     var rowTitle: Font { self == .touch ? .title3.weight(.medium) : .stokyBodyMedium }
+    var badge: Font { self == .touch ? .title3.weight(.medium) : .stokySmallMedium }
     var rowDetail: Font { self == .touch ? .stokyBody : .stokySmall }
     var emptyTitle: Font { self == .touch ? .title2.weight(.semibold) : .stokySectionTitle }
     var emptyBody: Font { self == .touch ? .title3 : .stokyBody }

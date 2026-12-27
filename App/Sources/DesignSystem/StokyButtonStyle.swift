@@ -21,6 +21,8 @@ struct StokyButtonStyle: ButtonStyle {
         /// Narrower, not shorter: 48 is the floor.
         case small
         case large
+        /// `large` with the kitchen's type.
+        case touch
         /// Square, for a glyph alone; give the button an `accessibilityLabel`.
         case icon
     }
@@ -51,7 +53,7 @@ private struct StokyButtonBody: View {
 
     var body: some View {
         configuration.label
-            .font(.stokySmallMedium)
+            .font(style.size == .touch ? .title3.weight(.medium) : .stokySmallMedium)
             .underline(style.variant == .link)
             .multilineTextAlignment(.center)
             .padding(.horizontal, horizontalPadding)
@@ -73,13 +75,13 @@ private struct StokyButtonBody: View {
         if style.variant == .link || style.size == .icon { return 0 }
         switch style.size {
         case .small: return 12
-        case .large: return 32
+        case .large, .touch: return 32
         case .regular, .icon: return 16
         }
     }
 
     private var minHeight: CGFloat {
-        style.size == .large ? Metrics.largeTarget : Metrics.minimumTarget
+        style.size == .large || style.size == .touch ? Metrics.largeTarget : Metrics.minimumTarget
     }
 
     private var ink: Color {
