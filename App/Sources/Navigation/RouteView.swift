@@ -69,10 +69,10 @@ struct RouteView: View {
             PlaceholderScreen(route)
         case .security:
             PlaceholderScreen(route)
-        case .unsavedChanges:
-            PlaceholderScreen(route)
 
-        // MARK: Built: Screens/Start/
+        // MARK: Built: Screens/Unsaved/, Screens/Start/
+        case .unsavedChanges:
+            UnsavedChangesScreen()
         case .startScreen:
             StartScreenSettings()
         }

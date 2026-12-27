@@ -1,3 +1,4 @@
+import Network
 import StokyCore
 import SwiftUI
 
@@ -11,8 +12,21 @@ struct RootView: View {
         content
             .preferredColorScheme(theme.colorScheme)
             .onChange(of: scenePhase, initial: true) {
-                // Again on every return, for the device that was locked the first time.
-                if scenePhase == .active { accounts.load() }
+                switch scenePhase {
+                case .active:
+                    // Again on every return, for the device that was locked the first time.
+                    accounts.load()
+                    accounts.send()
+                case .background:
+                    BackgroundTime.run { [accounts] in await accounts.finishSending() }
+                default:
+                    break
+                }
+            }
+            .task {
+                for await path in NWPathMonitor() {
+                    accounts.network(isOnline: path.status != .unsatisfied)
+                }
             }
     }
 

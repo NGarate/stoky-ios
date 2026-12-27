@@ -25,32 +25,36 @@ struct MainTabs: View {
     var body: some View {
         TabView(selection: $tab) {
             Tab(value: AppTab.dashboard) {
-                TabStack(root: .dashboard, path: landing == .kitchen ? [.kitchen] : [])
+                TabStack(root: .dashboard, path: landing == .kitchen ? [.kitchen] : [], isOpen: tab == .dashboard)
             } label: {
                 label("navigation.dashboard", .house)
             }
             Tab(value: AppTab.shopping) {
-                TabStack(root: .shopping)
+                TabStack(root: .shopping, isOpen: tab == .shopping)
             } label: {
                 label("navigation.shoppingShort", .shoppingCart)
             }
             Tab(value: AppTab.inventory) {
-                TabStack(root: .inventory())
+                TabStack(root: .inventory(), isOpen: tab == .inventory)
             } label: {
                 label("navigation.inventory", .package)
             }
             Tab(value: AppTab.receipts) {
-                TabStack(root: .receipts)
+                TabStack(root: .receipts, isOpen: tab == .receipts)
             } label: {
                 label("navigation.receipts", .receipt)
             }
         }
-        .onChange(of: session.needsSignIn) {
-            // Once, here: the banner that says it is drawn by every screen.
-            if session.needsSignIn {
-                AccessibilityNotification.Announcement(Messages.text("security.passkeysSignedOut")).post()
-            }
-        }
+        // Once, here: the banner that says it is drawn by every screen.
+        .onChange(of: session.spokenSync) { announceSync() }
+    }
+
+    /// What needs a person interrupts; the rest may go unheard.
+    private func announceSync() {
+        guard let phrase = session.syncPhrase else { return }
+        var announcement = AttributedString(Messages.text(phrase))
+        announcement.accessibilitySpeechAnnouncementPriority = session.sync.state.isUrgent ? .high : .low
+        AccessibilityNotification.Announcement(announcement).post()
     }
 
     private func label(_ key: String, _ glyph: Glyph) -> some View {
@@ -62,13 +66,17 @@ struct MainTabs: View {
     }
 }
 
-/// One tab: its stack of screens, and the avatar on the first of them.
+/// One tab: its stack of screens, the avatar on the first of them, and the
+/// notices over them all.
 private struct TabStack: View {
+    /// The other tabs are alive too, and would say each notice again.
+    private let isOpen: Bool
     @State private var navigator: Navigator
     @State private var showsAccount = false
     @Environment(AccountSession.self) private var session
 
-    init(root: Route, path: [Route] = []) {
+    init(root: Route, path: [Route] = [], isOpen: Bool) {
+        self.isOpen = isOpen
         navigator = Navigator(root: root, path: path)
     }
 
@@ -82,6 +90,9 @@ private struct TabStack: View {
                 .navigationDestination(for: Route.self) { route in
                     RouteView(route: route)
                 }
+        }
+        .overlay(alignment: .bottom) {
+            if isOpen { SnackbarHost() }
         }
         .environment(navigator)
         .sheet(isPresented: $showsAccount) {

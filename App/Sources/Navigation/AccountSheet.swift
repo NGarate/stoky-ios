@@ -13,7 +13,6 @@ struct AccountSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            SyncBanner()
             HStack(spacing: Spacing.m) {
                 Avatar(name: session.name, email: session.email)
                 VStack(alignment: .leading, spacing: 0) {
@@ -24,7 +23,7 @@ struct AccountSheet: View {
             .accessibilityElement(children: .combine)
             link("navigation.settings", .settings, to: .settings)
             link("navigation.kitchenScreen", .cookingPot, to: .kitchen)
-            SignOutControl()
+            SignOutControl { onOpen(.unsavedChanges) }
             otherAccounts
         }
         .stokySheet(title: Messages.text("navigation.account"))
@@ -60,17 +59,24 @@ struct AccountSheet: View {
     }
 }
 
-/// `src/components/session/SignOutButton.tsx`: it asks in place before it goes.
+/// `src/components/session/SignOutButton.tsx`: it asks in place before it goes,
+/// and says what would go with it.
 struct SignOutControl: View {
     private enum Failure {
-        case serverNotTold, notRemoved
+        case unsent, serverNotTold, notRemoved
     }
+
+    /// Nil where there is nowhere to go.
+    var onSeeUnsaved: (() -> Void)?
 
     @Environment(Accounts.self) private var accounts
     @Environment(AccountSession.self) private var session
     @State private var isAsking = false
     @State private var isWorking = false
     @State private var failure: Failure?
+
+    private var pending: Int { session.queue.state.pending.count }
+    private var refused: Int { session.queue.state.failed.count }
 
     var body: some View {
         if isAsking {
@@ -88,16 +94,29 @@ struct SignOutControl: View {
 
     private var question: some View {
         Banner(Messages.text("session.signOutTitle"), urgent: true) {
-            // What the write queue still holds is said here instead, with the
-            // button that sends it first.
-            Text(Messages.text("session.signOutClean"))
-            if let failure {
-                Text(Messages.app(failure == .serverNotTold ? "signOut.serverNotTold" : "signOut.notRemoved"))
-                    .fontWeight(.semibold)
+            if pending > 0 { Text(Messages.text("session.signOutPending", ["count": pending])) }
+            if refused > 0 {
+                // Sending first cannot save these, so they are said apart.
+                Text(Messages.text("session.endSessionUnsaved", ["count": refused]))
+                if let onSeeUnsaved {
+                    Button(Messages.text("offline.seeUnsaved"), action: onSeeUnsaved)
+                        .buttonStyle(.stoky(.outline, size: .small))
+                }
             }
+            if pending + refused == 0 { Text(Messages.text("session.signOutClean")) }
+            if let failure { Text(message(failure)).fontWeight(.semibold) }
             FlowLayout {
-                Button(confirmLabel, action: signOut)
-                    .buttonStyle(.stoky(failure == .serverNotTold ? .destructive : .primary))
+                if pending > 0 {
+                    Button(isWorking ? Messages.text("session.signOutWorking") : Messages.text("session.signOutSendFirst")) {
+                        leave { try await accounts.sendAndSignOut(session) }
+                    }
+                    .buttonStyle(.stoky())
+                }
+                Button(confirmLabel) {
+                    let tellingServer = failure != .serverNotTold
+                    leave { try await accounts.signOut(session, tellingServer: tellingServer) }
+                }
+                .buttonStyle(.stoky(pending + refused > 0 || failure == .serverNotTold ? .destructive : .primary))
                 Button(Messages.text("session.signOutCancel")) {
                     isAsking = false
                     failure = nil
@@ -110,14 +129,25 @@ struct SignOutControl: View {
 
     private var confirmLabel: String {
         if isWorking { return Messages.text("session.signOutWorking") }
-        return failure == .serverNotTold ? Messages.app("signOut.anyway") : Messages.text("session.signOut")
+        if failure == .serverNotTold { return Messages.app("signOut.anyway") }
+        return Messages.text(pending + refused > 0 ? "session.signOutDiscard" : "session.signOut")
     }
 
-    private func signOut() {
+    private func message(_ failure: Failure) -> String {
+        switch failure {
+        case .unsent: Messages.text("session.signOutFailedUnsent")
+        case .serverNotTold: Messages.app("signOut.serverNotTold")
+        case .notRemoved: Messages.app("signOut.notRemoved")
+        }
+    }
+
+    private func leave(_ how: @escaping () async throws -> Void) {
         isWorking = true
         Task {
             do {
-                try await accounts.signOut(session, tellingServer: failure != .serverNotTold)
+                try await how()
+            } catch Accounts.SignOutError.unsent {
+                failure = .unsent
             } catch Accounts.SignOutError.serverNotTold {
                 failure = .serverNotTold
             } catch {
