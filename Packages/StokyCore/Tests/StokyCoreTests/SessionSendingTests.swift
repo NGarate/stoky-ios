@@ -111,7 +111,7 @@ struct SessionSendingTests {
         session.tick("a")
         await settle()
         for _ in 0..<5 {
-            accounts.send()
+            accounts.resume()
             accounts.network(isOnline: true)
             session.sendNow()
             await settle()
@@ -185,7 +185,7 @@ struct SessionSendingTests {
         server.answers = [:]
         let again = phone.launch()
         #expect(again.active?.pending == ["a"])
-        again.send()
+        again.resume()
         await settle()
         #expect(again.active?.pending == [])
     }

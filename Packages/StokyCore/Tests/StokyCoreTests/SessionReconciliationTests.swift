@@ -41,6 +41,8 @@ struct SessionReconciliationTests {
         question.counted = " 0,1 "
         #expect(question.canSave)
         await question.save(reason: "Ajuste")
+        // The screens refetch.
+        #expect(session.reads.mark == 1)
         let sent = try #require(adjustments.first)
         // Not -0.19999999999999998.
         #expect(sent["quantity"] == -0.2)

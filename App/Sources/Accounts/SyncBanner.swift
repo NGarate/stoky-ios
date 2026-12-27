@@ -39,7 +39,9 @@ struct SyncBanner: View {
             }
             .sheet(item: $sheet) { sheet in
                 switch sheet {
-                case .signIn: SignInSheet(accounts.signIn(again: session))
+                case .signIn:
+                    SignInSheet(accounts.signIn(again: session))
+                        .task { await accounts.reachedSignIn(session) }
                 case .reconcile(let change): ReconcileSheet(change, in: session)
                 }
             }

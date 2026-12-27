@@ -110,15 +110,38 @@ public final class Accounts {
             sessions.append(new)
             open(new)
         }
+        // Whoever these belong to may never sign in here again.
+        for ended in sessions where ended.needsSignIn { Task { await ended.forgetReads() } }
     }
 
-    // MARK: Sending what is queued, of every account
+    /// The form is on screen for an account whose session has ended. What it
+    /// kept to show without a signal goes now, as on the web's `/login`
+    /// (`ShellCacheGuard.tsx`), and like there only if the server answers:
+    /// with no way to sign in, those reads are all the person has.
+    public func reachedSignIn(_ session: AccountSession) async {
+        guard case .stoky = await ServerProbe.probe(session.client.server, over: signInTransport),
+              session.needsSignIn else { return }
+        await session.forgetReads()
+    }
 
-    /// On launch and on every return to the app.
-    public func send() { sessions.forEach { $0.outbox.start() } }
+    // MARK: Coming back, for every account
+
+    /// On launch and on every return to the app: sends what is queued, and what
+    /// is on screen is asked for again if it is old.
+    public func resume() {
+        for session in sessions {
+            session.outbox.start()
+            session.reads.recheck()
+        }
+    }
 
     /// Each time the network comes, goes or changes.
-    public func network(isOnline: Bool) { sessions.forEach { $0.outbox.network(isOnline: isOnline) } }
+    public func network(isOnline: Bool) {
+        for session in sessions {
+            session.outbox.network(isOnline: isOnline)
+            if isOnline { session.reads.recheck() }
+        }
+    }
 
     /// When the app is left, for as long as iOS allows: waits out the undos
     /// that are still open, and sends.
@@ -151,6 +174,8 @@ public final class Accounts {
             guard ended == true else { throw SignOutError.serverNotTold }
             session.ended()
         }
+        // First, or an answer on its way would write the directory again.
+        await session.reads.purge()
         try session.queue.purgeAll()
         try secrets.remove(session.id)
         sessions.removeAll { $0.id == session.id }

@@ -16,7 +16,7 @@ struct RootView: View {
                 case .active:
                     // Again on every return, for the device that was locked the first time.
                     accounts.load()
-                    accounts.send()
+                    accounts.resume()
                 case .background:
                     BackgroundTime.run { [accounts] in await accounts.finishSending() }
                 default:
@@ -45,6 +45,7 @@ struct RootView: View {
             if let session = accounts.active {
                 SignedInView()
                     .environment(session)
+                    .environment(session.reads)
                     // Another account starts from its own first screen.
                     .id(session.id)
             } else {

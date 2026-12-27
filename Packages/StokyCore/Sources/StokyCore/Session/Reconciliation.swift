@@ -86,7 +86,7 @@ public final class Reconciliation {
 
     private func finish() {
         session.queue.discard(change.id)
-        session.serverChanged()
+        session.reads.serverChanged()
         isDone = true
     }
 }

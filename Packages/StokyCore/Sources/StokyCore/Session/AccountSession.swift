@@ -16,6 +16,9 @@ public final class AccountSession: Identifiable {
     /// `write`.
     public let queue: WriteQueue
     public let notices: Notices
+    /// What its screens last saw, for their `Loader`s. Set by `init`, which has
+    /// to be over before a closure can hold `self`.
+    public private(set) var reads: ReadCache!
 
     private(set) var account: Account { didSet { notices.duration = snackbarDuration } }
     /// The server has ended the session. Nothing on the device is discarded:
@@ -30,6 +33,8 @@ public final class AccountSession: Identifiable {
     @ObservationIgnored let transport: any HTTPTransport
     @ObservationIgnored private let token: SessionToken
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let root: URL
+    @ObservationIgnored private let timing: Timing
     @ObservationIgnored private let save: (Account) throws -> Void
 
     init(_ account: Account, userAgent: String, transport: any HTTPTransport, defaults: UserDefaults, root: URL,
@@ -38,6 +43,8 @@ public final class AccountSession: Identifiable {
         self.account = account
         self.transport = transport
         self.defaults = defaults
+        self.root = root
+        self.timing = timing
         self.save = save
         token = SessionToken(account.token)
         client = TRPCClient(server: ServerConfiguration(baseURL: account.server, userAgent: userAgent),
@@ -48,10 +55,16 @@ public final class AccountSession: Identifiable {
         outbox = Outbox(queue, timing: timing)
         notices = Notices(timing: timing)
         notices.duration = snackbarDuration
+        reads = openReads()
         outbox.onReport = { [weak self] report in
             if report.needsSignIn { self?.needsSignIn = true }
-            if report.sent > 0 { self?.serverChanged() }
+            if report.sent > 0 { self?.reads.serverChanged() }
         }
+    }
+
+    private func openReads() -> ReadCache {
+        ReadCache(client: client, userId: account.user.id, root: root, report: { [weak self] in self?.report($0) },
+                  now: { [timing] in timing.now() }, pause: { [timing] in try? await timing.sleep($0) })
     }
 
     private static func landingKey(_ id: String) -> String { "landing \(id)" }
@@ -102,15 +115,19 @@ public final class AccountSession: Identifiable {
         needsSignIn = false
         queue.signedIn()
         outbox.start()
+        reads.recheck()
     }
 
     /// The server was told that this session is over, so it is not told twice.
     func ended() { needsSignIn = true }
 
-    /// The server holds something this device has not read: queued changes that
-    /// landed, or a count just corrected.
-    func serverChanged() {
-        // THE CACHE REFETCHES HERE.
+    /// Removes what its screens saw from the device and from memory; what an
+    /// open screen shows stays there. The queue is kept: its unsent changes are
+    /// what the person signs in to send. A purged cache keeps nothing more, so
+    /// another takes its place.
+    func forgetReads() async {
+        await reads.purge()
+        reads = openReads()
     }
 }
 
