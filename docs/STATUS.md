@@ -11,18 +11,19 @@ where one reads it.
 
 | Gate | Command | Where it runs | Result |
 |---|---|---|---|
-| `StokyAPI` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyAPI swift:6.4 swift test` | Linux; CI on every push | 44 tests in 8 suites pass |
-| `StokyCore` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyCore swift:6.4 swift test` | Linux; CI on every push | 475 tests in 54 suites and 12 XCTest pass |
+| `StokyAPI` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyAPI swift:6.4 swift test` | Linux; CI on every push | 46 tests in 8 suites pass |
+| `StokyCore` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyCore swift:6.4 swift test` | Linux; CI on every push | 484 tests in 54 suites and 12 XCTest pass |
 | `App/` parses | `docker run --rm -v "$PWD":/work -w /work swift:6.4 sh -c "find App -name '*.swift' -print0 \| xargs -0 swiftc -frontend -parse"` | Linux; CI on every push | Passes. Syntax only: it finds no type error |
-| App builds, simulator tests | `xcodegen generate`, then `xcodebuild test -project Stoky.xcodeproj -scheme Stoky -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' CODE_SIGNING_ALLOWED=NO` | macOS runner; CI on pull requests that touch the app | 15 tests in 5 suites pass; run 52053256935 at `4615a05` |
-| Pictures of every screen | `gh run download <run> -n screens -D <folder>`, for a week after the run | drawn by the same job | The 27 screens and four more views in light, in dark, whole and at the largest text; run 52053256935 |
-| Server's shapes | `bun scripts/capture-contracts.ts --check` | Linux with Docker; weekly workflow | 89 fixtures have the shapes of `stoky` `c6bbb235` |
+| App builds, simulator tests | `xcodegen generate`, then `xcodebuild test -project Stoky.xcodeproj -scheme Stoky -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' CODE_SIGNING_ALLOWED=NO` | macOS runner; CI on pull requests that touch the app | 15 tests in 5 suites pass; run 52087682479 at `1d3d746` |
+| Pictures of every screen | `gh run download <run> -n screens -D <folder>`, for a week after the run | drawn by the same job | The 27 screens and six more views in light, in dark, whole and at the largest text; run 52087682479 |
+| Server's shapes | `bun scripts/capture-contracts.ts --check` | Linux with Docker; weekly workflow | 89 fixtures have the shapes of `stoky` `c6bbb235`; the ten of `contracts/UNMERGED` are not in it and are not compared |
+| The same, on the branch they come from | `bun scripts/capture-contracts.ts <checkout of fa7e3c03> --check` | by hand, where that branch is: it is not pushed | All 99 match |
 | Colours are the web's | `bun scripts/sync-tokens.ts --check` | by hand | 39 colours match `c6bbb235` |
 | Strings are the web's | `bun scripts/sync-messages.ts && git diff --exit-code App/Resources/Localizable.xcstrings` | by hand | 1171 keys, no difference from `c6bbb235` |
 
 CI is `.github/workflows/ci.yml`. A package that runs no tests fails it, and so
 does any command in a pipe. The last green run read
-for this page is 52053256935 (`gh run view 52053256935`).
+for this page is 52087682479 (`gh run view 52087682479`).
 
 Which breakages were seen to turn which tests red is in the commit messages
 (`git log`).
@@ -40,15 +41,22 @@ Which breakages were seen to turn which tests red is in the commit messages
   Monday against `master`, once it is on this repository's own `master`; it has
   not run on GitHub.
 
+**Ten fixtures come from a commit that is not merged**: the two-step exchange, from
+`stoky` `fa7e3c03`, listed in `contracts/UNMERGED`. `contracts/COMMIT` is the commit
+of the other 89. While `master` does not answer those ten, the check says so and stays
+green. When the branch is merged, `bun scripts/capture-contracts.ts <stoky>` renews
+everything from one commit and removes the list; until somebody does, a `master` that
+stopped answering them again would not be noticed.
+
 ## What the macOS runner has shown
 
-`gh run view 52053256935 --log`, at `4615a05`: Xcode 27.2 compiled and linked the
+`gh run view 52087682479 --log`, at `1d3d746`: Xcode 27.2 compiled and linked the
 app with all 27 screens, warnings as errors, and its tests ran on an iPhone 17 simulator with iOS 27.2. They resolve real
 strings, every colour in both themes and every symbol from the built bundle.
 
 - **Every screen, drawn.** `App/Tests/ScreenTests.swift` draws each of the 27 in
-  the app's own tabs with the answers of `contracts/`, and also the form's second
-  step, consuming beside adding, the first-launch question and the account sheet.
+  the app's own tabs with the answers of `contracts/`, and also the form's password
+  step, its two-step code and a backup code refused for being empty, consuming beside adding, the first-launch question and the account sheet.
   A crash, a question that no capture answers or a blank page fails it. An error
   shown where data should be does not: there is no baseline, somebody has to look
   at the pictures. They were looked at on 2026-12-27 against the web's source, not
@@ -69,8 +77,9 @@ It has not shown:
 
 ## What nothing has shown
 
-No test signs the app in to a running server: sign-in is checked against the
-captured exchange only. And the app has not run on a device, so these are
+No test signs the app in to a running server: sign-in, with and without a two-step
+code, is checked against the captured exchanges only, and no deployed server takes the
+code from the app yet. And the app has not run on a device, so these are
 unverified:
 
 - the camera: scanning a barcode, photographing a receipt;
@@ -80,4 +89,5 @@ unverified:
 - the background time asked for when the app is left;
 - Face ID and the passcode;
 - VoiceOver;
+- the system offering the one-time code over the keyboard;
 - the local network permission, and a private certificate authority.
