@@ -1,70 +1,86 @@
 import SwiftUI
 import StokyCore
 
-/// The only pill. `ok`/`warn`/`danger` are reserved for state and mean
-/// healthy, needs attention, wrong; anything that is not a state takes
-/// `neutral`. `outline` is for a badge sitting on a row already tinted with
-/// its own tone (`src/components/ui/badge.tsx`).
+/// The only pill (`src/components/ui/badge.tsx`). `ok`/`warn`/`danger` are
+/// reserved for state and mean healthy, needs attention, wrong; anything that
+/// is not a state takes `neutral`. `outline` is for a badge on a row already
+/// tinted with its own tone.
 struct Badge: View {
     enum Variant { case solid, outline }
 
     let text: String
     var tone: Tone = .neutral
     var variant: Variant = .solid
+    var glyph: Glyph?
 
     var body: some View {
-        Text(text)
-            .font(.footnote.weight(.medium))
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .foregroundStyle(foreground)
-            .background(
-                Capsule().fill(variant == .solid ? background : .clear)
-            )
-            .overlay(
-                Capsule().strokeBorder(foreground.opacity(variant == .outline ? 0.6 : 0), lineWidth: 1)
-            )
-            .accessibilityLabel(text)
-    }
-
-    private var background: Color {
-        switch tone {
-        case .neutral: .stokyNeutral
-        case .ok: .stokyOk
-        case .warn: .stokyWarn
-        case .danger: .stokyDanger
+        HStack(spacing: Spacing.s) {
+            if let glyph { GlyphImage(glyph, size: 16) }
+            Text(text)
         }
-    }
-
-    private var foreground: Color {
-        switch tone {
-        case .neutral: .stokyNeutralForeground
-        case .ok: .stokyOkForeground
-        case .warn: .stokyWarnForeground
-        case .danger: .stokyDangerForeground
+        .font(.stokySmallMedium)
+        .foregroundStyle(tone.ink)
+        .padding(.horizontal, Spacing.s)
+        .padding(.vertical, Spacing.xs)
+        .background(variant == .solid ? tone.fill : Color.stokyCard, in: RoundedRectangle(cornerRadius: Metrics.badgeRadius))
+        .overlay {
+            if variant == .outline {
+                RoundedRectangle(cornerRadius: Metrics.badgeRadius)
+                    .strokeBorder(tone == .neutral ? Color.stokyInput : tone.ink, lineWidth: 1)
+            }
         }
     }
 }
 
-/// Stock state has one answer (`StokyCore.Stock.state`); this badge wears it.
-/// Four screens each deriving it is how one product came to wear two
-/// different words on the web (ISSUES UI-11).
+/// The one place stock state becomes words (`StockStatus.tsx`). A healthy row
+/// is never tinted, so `ok` has nothing to clash with and stays solid.
 struct StockStatusBadge: View {
-    let total: Double
-    let isLow: Bool
+    let state: Stock.State
     var onTintedRow = false
 
     var body: some View {
-        let state = Stock.state(total: total, isLow: isLow)
-        Badge(text: label(for: state), tone: state.tone, variant: onTintedRow && state != .ok ? .outline : .solid)
+        Badge(text: words, tone: state.tone, variant: onTintedRow && state != .ok ? .outline : .solid)
     }
 
-    private func label(for state: Stock.State) -> String {
+    private var words: String {
         switch state {
         case .ok: Messages.text("inventory.stockOk")
         case .low: Messages.text("inventory.lowStock")
         case .empty: Messages.text("inventory.noStock")
         }
+    }
+}
+
+/// How much is left, in the colour of its state (`StockAmount`). The amount
+/// arrives formatted with its unit. In a row, `RowMeta` takes the tone.
+struct StockAmount: View {
+    let amount: String
+    let state: Stock.State
+
+    var body: some View {
+        Text(amount).fontWeight(.medium).foregroundStyle(state.tone.ink)
+    }
+}
+
+/// When it goes off, in words (`ExpiryStatus.tsx`). `days` are whole calendar
+/// days: 0 today, negative once past.
+struct ExpiryStatusBadge: View {
+    let days: Int
+    var onTintedRow = false
+
+    var body: some View {
+        Badge(text: words, tone: tone, variant: onTintedRow ? .outline : .solid)
+    }
+
+    private var words: String {
+        days < 0
+            ? Messages.text("inventory.expiryStatus.past", ["days": -days])
+            : Messages.text("inventory.expiryStatus.upcoming", ["days": days])
+    }
+
+    // shortcut: `EXPIRING_SOON_DAYS` (`lib/inventory/batches.ts`) lives here, move it when StokyCore has the expiry rules
+    private var tone: Tone {
+        if days < 0 { return .danger }
+        return days <= 3 ? .warn : .neutral
     }
 }

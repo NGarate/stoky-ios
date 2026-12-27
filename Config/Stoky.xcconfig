@@ -9,8 +9,5 @@ ENABLE_USER_SCRIPT_SANDBOXING = YES
 CODE_SIGN_STYLE = Automatic
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1
-// There is no AppIcon in the asset catalogue yet, and actool fails on a name it
-// cannot find. Delete this line when the icon arrives.
-ASSETCATALOG_COMPILER_APPICON_NAME =
 // The owner's DEVELOPMENT_TEAM goes in this untracked file.
 #include? "Local.xcconfig"
