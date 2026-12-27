@@ -6,11 +6,11 @@
         "household": {
           "appName": null,
           "createdAt": "2026-01-01T10:00:00.000Z",
-          "id": "cfixture00000000000000001",
+          "id": "cfixture00000000000000002",
           "name": "Casa Contratos",
           "tabName": null
         },
-        "id": "cfixture00000000000000002",
+        "id": "cfixture00000000000000001",
         "locale": "es",
         "name": "Olivia",
         "passkeyOrigin": "http://localhost:3000",

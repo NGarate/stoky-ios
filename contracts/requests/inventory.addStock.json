@@ -1,0 +1,22 @@
+{
+  "json": {
+    "composedByUserId": "cfixture00000000000000001",
+    "expirationDate": "2030-01-01T10:00:00.000Z",
+    "idempotencyKey": "00000000-0000-4000-8000-000000000004",
+    "locationId": "cfixture00000000000000014",
+    "note": "Oferta",
+    "price": 0.95,
+    "productId": "cfixture00000000000000007",
+    "quantity": 1,
+    "storeId": "cfixture00000000000000012",
+    "unit": "l"
+  },
+  "meta": {
+    "v": 1,
+    "values": {
+      "expirationDate": [
+        "Date"
+      ]
+    }
+  }
+}

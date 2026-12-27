@@ -2,16 +2,16 @@
   "body": {
     "redirect": false,
     "user": {
-      "createdAt": "2026-12-27T00:29:23.967Z",
+      "createdAt": "2026-12-27T00:35:52.749Z",
       "email": "olivia@example.com",
       "emailVerified": false,
-      "householdId": "cfixture00000000000000001",
-      "id": "cfixture00000000000000002",
+      "householdId": "cfixture00000000000000002",
+      "id": "cfixture00000000000000001",
       "image": null,
       "name": "Olivia",
       "role": "OWNER",
       "twoFactorEnabled": false,
-      "updatedAt": "2026-12-27T00:29:23.967Z"
+      "updatedAt": "2026-12-27T00:35:52.749Z"
     }
   },
   "headers": {

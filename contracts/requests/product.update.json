@@ -1,0 +1,11 @@
+{
+  "json": {
+    "barcode": null,
+    "brand": "La Fallera",
+    "category": null,
+    "defaultUnit": "kg",
+    "id": "cfixture00000000000000044",
+    "minStock": 0.5,
+    "name": "Arroz bomba"
+  }
+}

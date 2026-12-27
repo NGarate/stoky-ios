@@ -8,13 +8,13 @@
           },
           "children": [
             {
-              "householdId": "cfixture00000000000000001",
+              "householdId": "cfixture00000000000000002",
               "id": "cfixture00000000000000014",
               "name": "Nevera",
               "parentId": "cfixture00000000000000015"
             }
           ],
-          "householdId": "cfixture00000000000000001",
+          "householdId": "cfixture00000000000000002",
           "id": "cfixture00000000000000015",
           "name": "Cocina",
           "parent": null,
@@ -25,11 +25,11 @@
             "stockEntries": 2
           },
           "children": [],
-          "householdId": "cfixture00000000000000001",
+          "householdId": "cfixture00000000000000002",
           "id": "cfixture00000000000000014",
           "name": "Nevera",
           "parent": {
-            "householdId": "cfixture00000000000000001",
+            "householdId": "cfixture00000000000000002",
             "id": "cfixture00000000000000015",
             "name": "Cocina",
             "parentId": null

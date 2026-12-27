@@ -8,7 +8,7 @@
           "category": "Lácteos",
           "createdAt": "2026-01-02T10:00:00.000Z",
           "defaultUnit": "l",
-          "householdId": "cfixture00000000000000001",
+          "householdId": "cfixture00000000000000002",
           "id": "cfixture00000000000000007",
           "imageUrl": "https://example.com/leche.jpg",
           "minStock": "2.5",

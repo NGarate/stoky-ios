@@ -15,12 +15,14 @@
  * databases are containers of this script's own, removed at the end, unless
  * CONTRACTS_DATABASE_URL and CONTRACTS_VALKEY_URL name some (CI services).
  *
- * Bodies are written with sorted keys and with ids renumbered in order of
- * appearance; everything else is as sent.
+ * `contracts/<procedure>.json` is an answer and `contracts/requests/<procedure>.json`
+ * the body (for a query, the `input` parameter) that got it. Both are written
+ * with sorted keys and with ids renumbered in order of appearance; everything
+ * else is as sent, except that an answer with a `Retry-After` carries it beside
+ * the body as `headers`.
  */
 import { $ } from "bun";
 import { deepStrictEqual as same, ok } from "node:assert";
-import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -68,6 +70,7 @@ function shapeOf(body: any): Shape {
   };
   if (wrapped) visit(envelope.json, [], body.error ? "error" : "result");
   else visit(body, [], "body");
+  if (wrapped && body.headers) visit(body.headers, ["headers"], "headers");
 
   // A key only some elements of a list carry is optional, and says so.
   for (const [path, keyLists] of objects) {
@@ -101,6 +104,7 @@ function selfCheck(): void {
   same(shapeDiff(committed, body([{ ...row, id: null }], tags)), ["  - result[].id: string", "  + result[].id: null"]);
   same(shapeDiff(committed, body([{ at: row.at, n: "1" }], tags)), ["  - result[].id: string"]);
   same(shapeDiff(body([{ a: 1 }, { a: 1 }]), body([{ a: 1 }, {}])), ["  - result[].a: number", "  + result[].a: absent | number"]);
+  ok(shapeDiff({ ...committed, headers: { "retry-after": "1" } }, committed).length > 0, "a header went missing");
 }
 
 // ----------------------------------------------------------- the machine --
@@ -178,19 +182,92 @@ const { readSession } = await load("lib/auth.ts");
 const { appRouter } = await load("server/trpc/router.ts");
 const { createTRPCContext } = await load("server/trpc/trpc.ts");
 const { createTrpcHandler } = await load("server/http/trpc-handler.ts");
+const { POST } = await load("app/api/auth/[...all]/route.ts");
 const { signInWith, testOrigin } = await load("__tests__/utils/authorize.ts");
 const { createTestUser } = await load("__tests__/utils/test-helpers.ts");
 
-// ------------------------------------------------------------------ seed --
+// ------------------------------------------------------------- the calls --
 
 const PASSWORD = "cocina despensa nevera";
+const captured = new Map<string, any>();
+const requests = new Map<string, any>();
+const problems: string[] = [];
+
+/** Every session opened, to be sure none is written down. The first is the capture's own. */
+const tokens: string[] = [];
+
+/** As the app signs in: no cookie, no `Origin`, the session in `set-auth-token`. */
+async function signIn(email: string) {
+  const credentials = { email, password: PASSWORD, rememberMe: true };
+  const answer = await signInWith(credentials, { userAgent: "Stoky/1.0 (iPhone; iOS 26.0)" });
+  const token = answer.headers.get("set-auth-token");
+  if (answer.status !== 200 || !token) throw new Error(`Sign-in answered ${answer.status}: ${JSON.stringify(answer.body)}`);
+  tokens.push(token);
+  return { credentials, answer, token };
+}
+
+/** An exchange with the auth API, which is not tRPC: its status and header names count too. */
+const exchange = (status: number, headers: Headers, body: unknown) => ({
+  status,
+  headers: Object.fromEntries([...new Set(headers.keys())].map((name) => [name, "<redacted>"])),
+  body,
+});
+
+interface CallOptions {
+  /** Suffix, when one procedure is worth two fixtures. */
+  as?: string;
+  /** Written as `error.<status>` when it is not 200. */
+  status?: number;
+  bearer?: string | null;
+  /** Where it comes from, which is what registrations are counted by. */
+  address?: string;
+}
+
+/** Calls a procedure, keeps the answer and what was sent, and returns the answer's `json`. */
+async function capture(path: string, input?: unknown, { as, status = 200, bearer = tokens[0], address = "198.51.100.1" }: CallOptions = {}): Promise<any> {
+  const query = appRouter._def.procedures[path]?._def.type !== "mutation";
+  // A mutation always has a body: with no input it is SuperJSON's `undefined`, as the web's client sends.
+  const sent = query && input === undefined ? undefined : superjson.serialize(input);
+  const body = sent && JSON.stringify(sent);
+  const url = `${testOrigin()}/api/trpc/${path}${query && body ? `?input=${encodeURIComponent(body)}` : ""}`;
+  const request = new Request(url, {
+    method: query ? "GET" : "POST",
+    headers: {
+      "x-forwarded-for": address,
+      ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+      ...(query ? {} : { "content-type": "application/json" }),
+    },
+    body: query ? undefined : body,
+  });
+  // The route itself reads `next/headers`, which needs Next running; bearer.test.ts does this too.
+  const response: Response = await createTrpcHandler({
+    router: appRouter,
+    getSession: () => readSession(request.headers, { refresh: true }),
+    createContext: createTRPCContext,
+  })(request);
+  const text = await response.text();
+  if (response.status !== status) problems.push(`${path}: expected ${status}, got ${response.status}: ${text.slice(0, 500)}`);
+  const answer = response.status === status ? JSON.parse(text) : {};
+  if (response.status === status) {
+    const name = [status === 200 ? path : `error.${status}`, as].filter(Boolean).join(".");
+    const retryAfter = response.headers.get("retry-after");
+    captured.set(name, retryAfter === null ? answer : { ...answer, headers: { "retry-after": retryAfter } });
+    if (sent && status === 200) requests.set(name, sent);
+  }
+  return answer.result?.data?.json ?? {};
+}
+
+// ------------------------------------------------------------------ seed --
+
 const DAY = 24 * 60 * 60 * 1000;
 const on = (day: string) => new Date(`${day}T10:00:00.000Z`);
 const fromNow = (days: number) => new Date(Date.now() + days * DAY);
 
-const household = await prisma.household.create({ data: { name: "Casa Contratos", createdAt: on("2026-01-01") } });
-const householdId = household.id;
-const owner = await createTestUser({ email: "olivia@example.com", name: "Olivia", password: PASSWORD, householdId, role: "OWNER" });
+// The first account of an installation makes its household, and only that one may register.
+await capture("auth.register", { email: "olivia@example.com", name: "Olivia", password: PASSWORD, householdName: "Casa Contratos" }, { bearer: null, address: "198.51.100.2" });
+const owner = await prisma.user.findFirstOrThrow();
+const householdId = owner.householdId;
+await prisma.household.update({ where: { id: householdId }, data: { createdAt: on("2026-01-01") } });
 const kitchen = await createTestUser({ email: "cocina@example.com", name: "Cocina", password: PASSWORD, householdId, role: "KITCHEN" });
 
 const room = await prisma.storageLocation.create({ data: { name: "Cocina", householdId } });
@@ -242,12 +319,13 @@ const review = await prisma.receipt.create({
     createdAt: on("2026-04-01"), processedAt: on("2026-04-01"),
   },
 });
+const lines: { id: string }[] = [];
 for (const line of [
   { rawText: "LECHE ENT 1,95", parsedName: "Leche ent", parsedPrice: 1.95, parsedQuantity: 2 },
   { rawText: "GARBANZOS 0,85", parsedName: "Garbanzos", parsedPrice: 0.85, parsedQuantity: 1, matchedProductId: chickpeas.id, matchConfidence: 0.98, matchStatus: "AUTO_MATCHED" },
   { rawText: "TOMATE 2,10", parsedName: "Tomate", parsedPrice: 2.1, parsedQuantity: 1.25, matchedProductId: tomatoes.id, matchConfidence: 1, matchStatus: "USER_CONFIRMED" },
   { rawText: "BOLSA", matchStatus: "SKIPPED" },
-]) await prisma.receiptItem.create({ data: { receiptId: review.id, ...line } });
+]) lines.push(await prisma.receiptItem.create({ data: { receiptId: review.id, ...line } }));
 
 const applied = await prisma.receipt.create({
   data: { ...receipt, status: "APPLIED", storeId: market.id, purchaseDate: on("2026-03-15"), totalAmount: 2.8, createdAt: on("2026-03-15"), processedAt: on("2026-03-15") },
@@ -266,57 +344,14 @@ const waiting = await prisma.receipt.create({ data: { ...receipt, status: "PROCE
 
 // --------------------------------------------------------------- capture --
 
-const captured = new Map<string, any>();
-const problems: string[] = [];
-
-/** As the app signs in: no cookie, no `Origin`, the session in `set-auth-token`. */
-async function signIn(email: string) {
-  const answer = await signInWith({ email, password: PASSWORD, rememberMe: true }, { userAgent: "Stoky/1.0 (iPhone; iOS 26.0)" });
-  const token = answer.headers.get("set-auth-token");
-  if (answer.status !== 200 || !token) throw new Error(`Sign-in answered ${answer.status}: ${JSON.stringify(answer.body)}`);
-  return { answer, token };
-}
-const { answer, token } = await signIn(owner.email);
+const { credentials, answer } = await signIn(owner.email);
+captured.set("auth.sign-in", exchange(answer.status, answer.headers, answer.body));
+requests.set("auth.sign-in", credentials);
 const { token: kitchenToken } = await signIn(kitchen.email);
-captured.set("auth.sign-in", {
-  status: answer.status,
-  headers: Object.fromEntries([...new Set(answer.headers.keys())].map((name) => [name, "<redacted>"])),
-  body: answer.body,
-});
 
-interface CallOptions {
-  /** Suffix, when one procedure is worth two fixtures. */
-  as?: string;
-  /** Written as `error.<status>` when it is not 200. */
-  status?: number;
-  bearer?: string | null;
-}
-
-async function capture(path: string, input?: unknown, { as, status = 200, bearer = token }: CallOptions = {}) {
-  const query = appRouter._def.procedures[path]?._def.type !== "mutation";
-  const body = input === undefined ? undefined : JSON.stringify(superjson.serialize(input));
-  const url = `${testOrigin()}/api/trpc/${path}${query && body ? `?input=${encodeURIComponent(body)}` : ""}`;
-  const request = new Request(url, {
-    method: query ? "GET" : "POST",
-    headers: {
-      "x-forwarded-for": "198.51.100.1",
-      ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
-      ...(query ? {} : { "content-type": "application/json" }),
-    },
-    body: query ? undefined : body,
-  });
-  // The route itself reads `next/headers`, which needs Next running; bearer.test.ts does this too.
-  const response: Response = await createTrpcHandler({
-    router: appRouter,
-    getSession: () => readSession(request.headers, { refresh: true }),
-    createContext: createTRPCContext,
-  })(request);
-  const text = await response.text();
-  if (response.status !== status) problems.push(`${path}: expected ${status}, got ${response.status}: ${text.slice(0, 500)}`);
-  else captured.set([status === 200 ? path : `error.${status}`, as].filter(Boolean).join("."), JSON.parse(text));
-}
-
-const envelope = () => ({ idempotencyKey: randomUUID(), composedByUserId: owner.id });
+let keys = 0;
+/** What makes a queued change apply once. Numbered, so the requests do not change between runs. */
+const envelope = () => ({ idempotencyKey: `00000000-0000-4000-8000-${String(++keys).padStart(12, "0")}`, composedByUserId: owner.id });
 
 await capture("auth.me");
 await capture("auth.session");
@@ -366,7 +401,7 @@ await capture("shopping.addItem", { shoppingListId: list.id, productId: tomatoes
 await capture("shopping.updateItem", { id: plainItem.id, isChecked: true, ...envelope() });
 await capture("shopping.removeItem", { id: autoItem.id, ...envelope() });
 await capture("inventory.addStock", {
-  productId: milk.id, quantity: 1, unit: "l", expirationDate: fromNow(20), locationId: fridge.id, note: "Oferta", price: 0.95, storeId: market.id, ...envelope(),
+  productId: milk.id, quantity: 1, unit: "l", expirationDate: on("2030-01-01"), locationId: fridge.id, note: "Oferta", price: 0.95, storeId: market.id, ...envelope(),
 });
 // More than any one batch holds, so the answer is several rows.
 await capture("inventory.consumeStock", { productId: milk.id, quantity: 2.25, unit: "l", ...envelope() });
@@ -380,12 +415,85 @@ const stranger = { email: "nadie@example.com", name: "Nadie", password: "tortill
 for (let sent = 0; sent < 3; sent++) await capture("auth.register", stranger, { as: "registration-closed", status: 403, bearer: null });
 await capture("auth.register", stranger, { status: 429, bearer: null });
 
+// Every other change a web page makes, with what its form sends.
+await capture("auth.setSnackbarDuration", { snackbarDuration: "long" });
+
+const rice = await capture("product.create", { name: "Arroz", barcode: "8480000200000", brand: "La Fallera", category: "Despensa", defaultUnit: "kg", minStock: 1 });
+await capture("product.update", { id: rice.id, name: "Arroz bomba", defaultUnit: "kg", barcode: null, brand: "La Fallera", category: null, minStock: 0.5 });
+await capture("product.delete", { id: rice.id });
+await capture("product.scanBarcode", { barcode: milk.barcode });
+
+// Milk is below its minimum by now, so there is something to put on the list.
+await capture("shopping.generateFromLowStock");
+const dinner = await capture("shopping.create", { name: "Cena" });
+await capture("shopping.delete", { id: dinner.id });
+
+await capture("inventory.adjustStock", { productId: milk.id, quantity: 1.5, expectedStock: 2.25, unit: "l", reason: "Recuento" });
+// Down by more than one batch holds: several rows, as a consumption.
+await capture("inventory.adjustStock", { productId: milk.id, quantity: -2.75, expectedStock: 3.75, unit: "l", reason: "Recuento" }, { as: "down" });
+
+const drawer = await capture("location.create", { name: "Cajón", parentId: fridge.id });
+await capture("location.update", { id: drawer.id, name: "Cajón de verduras", parentId: room.id });
+await capture("location.delete", { id: drawer.id });
+const bakery = await capture("store.create", { name: "Panadería", address: "Plaza 2" });
+await capture("store.update", { id: bakery.id, name: "Panadería Sol", address: "Plaza 3" });
+await capture("store.delete", { id: bakery.id });
+
+const [milkLine, chickpeaLine, tomatoLine, bagLine] = lines as [{ id: string }, { id: string }, { id: string }, { id: string }];
+await capture("receipt.updateItem", { receiptItemId: milkLine.id, name: "Leche entera", price: 1.95, quantity: 2 });
+const typed = await capture("receipt.addItem", { receiptId: review.id, name: "Pan", price: 1.1, quantity: 1 });
+await capture("receipt.removeItem", { receiptItemId: typed.id });
+await capture("receipt.updateDetails", { receiptId: review.id, storeId: market.id, purchaseDate: on("2026-04-01"), totalAmount: 5.35 });
+const decisions = [
+  { receiptItemId: milkLine.id, action: "MATCH", productId: milk.id },
+  { receiptItemId: chickpeaLine.id, action: "CREATE", customName: "Garbanzos cocidos" },
+  { receiptItemId: bagLine.id, action: "SKIP" },
+];
+for (const decision of decisions) await capture("receipt.confirmItem", decision, { as: decision.action.toLowerCase() });
+await capture("receipt.confirmAll", { receiptId: review.id, items: [...decisions, { receiptItemId: tomatoLine.id, action: "MATCH", productId: tomatoes.id }] });
+await capture("receipt.applyReceipt", { receiptId: review.id });
+
+await capture("household.update", { name: "Casa Contratos", tabName: "Casa", appName: "" });
+const member = await capture("household.addMember", { name: "Vega", email: "vega@example.com", password: PASSWORD, role: "MEMBER" });
+await capture("household.updateRole", { userId: member.id, role: "ADMIN" });
+// Over a bearer this ends every session of the account, the caller's included: not the capture's own.
+const { token: memberToken } = await signIn("vega@example.com");
+await capture("auth.changePassword", { currentPassword: PASSWORD, newPassword: "lentejas con chorizo" }, { bearer: memberToken });
+await capture("household.resetMemberPassword", { userId: member.id, newPassword: "croquetas de jamon" });
+await prisma.user.update({ where: { id: member.id }, data: { twoFactorEnabled: true } });
+await capture("household.removeMemberTwoFactor", { userId: member.id, currentPassword: PASSWORD });
+await capture("household.removeMember", { userId: member.id });
+await capture("household.endMemberSessions", { userId: kitchen.id });
+
+await capture("auth.confirmPassword", { currentPassword: PASSWORD });
+await signIn(owner.email);
+const other = await prisma.session.findFirstOrThrow({ where: { userId: owner.id }, orderBy: { createdAt: "desc" } });
+await capture("auth.endSessions", { currentPassword: PASSWORD, scope: "one", sessionId: other.id }, { as: "one" });
+await capture("auth.endSessions", { currentPassword: PASSWORD, scope: "others" });
+
+const { token: leaving } = await signIn(owner.email);
+const signedOut: Response = await POST(
+  new Request(`${testOrigin()}/api/auth/sign-out`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${leaving}`, "content-type": "application/json" },
+    body: "{}",
+  }),
+);
+if (signedOut.status !== 200) problems.push(`sign-out answered ${signedOut.status}: ${await signedOut.text()}`);
+else captured.set("auth.sign-out", exchange(signedOut.status, signedOut.headers, await signedOut.json()));
+requests.set("auth.sign-out", {});
+
+// Last: it ends the capture's own session.
+await capture("household.endHouseholdSessions", { currentPassword: PASSWORD });
+
 await prisma.$disconnect();
 await closeValkey();
 
-for (const [path, procedure] of Object.entries<any>(appRouter._def.procedures)) {
-  if (procedure._def.type === "query" && ![...captured.keys()].some((name) => name === path || name.startsWith(`${path}.`)))
-    problems.push(`${path}: a query of the server's that this script does not capture`);
+// These three read a photograph with OCR.
+const uncaptured = ["receipt.upload", "receipt.reframe", "receipt.readRegion"];
+for (const path of Object.keys(appRouter._def.procedures)) {
+  if (!uncaptured.includes(path) && ![...captured.keys()].some((name) => name === path || name.startsWith(`${path}.`)))
+    problems.push(`${path}: a procedure of the server's that this script does not capture`);
 }
 if (problems.length) {
   console.error(`\n${problems.join("\n")}`);
@@ -401,9 +509,9 @@ const sorted = (value: any): any =>
 
 const ids = new Map<string, string>();
 const files = new Map(
-  [...captured].map(([name, body]) => {
+  [...captured, ...[...requests].map(([name, body]) => [`requests/${name}`, body] as const)].map(([name, body]) => {
     const text = JSON.stringify(sorted(body), null, 2);
-    for (const secret of [token, kitchenToken]) ok(!text.includes(decodeURIComponent(secret).split(".")[0]!), `${name} holds a session token`);
+    for (const secret of tokens) ok(!text.includes(decodeURIComponent(secret).split(".")[0]!), `${name} holds a session token`);
     // Prisma's cuids, and the 32 characters Better Auth gives a session.
     const numbered = text.replace(/"(c[a-z0-9]{24}|[A-Za-z0-9]{32})"/g, (_, id) => {
       if (!ids.has(id)) ids.set(id, `cfixture${String(ids.size + 1).padStart(id.length - 8, "0")}`);
@@ -413,7 +521,7 @@ const files = new Map(
   }),
 );
 
-const committed = existsSync(contracts) ? readdirSync(contracts).filter((name) => name.endsWith(".json")) : [];
+const committed = existsSync(contracts) ? (readdirSync(contracts, { recursive: true }) as string[]).filter((name) => name.endsWith(".json")) : [];
 if (check) {
   const drift: string[] = [];
   for (const name of [...new Set([...committed, ...files.keys()])].sort()) {
@@ -429,12 +537,12 @@ if (check) {
     console.error(`\nShapes differ (- committed, from stoky ${against}; + captured, from ${commit}):\n\n${drift.join("\n\n")}`);
     process.exit(1);
   }
-  console.log(`\n${files.size} fixtures from stoky ${against} have the shapes of ${commit}.`);
+  console.log(`\n${captured.size} fixtures from stoky ${against} have the shapes of ${commit}.`);
 } else {
-  mkdirSync(contracts, { recursive: true });
+  mkdirSync(join(contracts, "requests"), { recursive: true });
   for (const name of committed) if (!files.has(name)) rmSync(join(contracts, name));
   for (const [name, text] of files) writeFileSync(join(contracts, name), text);
   writeFileSync(join(contracts, "COMMIT"), `${commit}\n`);
-  console.log(`\n${files.size} fixtures written to ${contracts} from stoky ${commit}.`);
+  console.log(`\n${captured.size} fixtures written to ${contracts} from stoky ${commit}.`);
 }
 process.exit(0);

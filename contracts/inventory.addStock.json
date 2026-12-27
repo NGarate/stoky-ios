@@ -3,12 +3,12 @@
     "data": {
       "json": {
         "batchId": null,
-        "createdAt": "2026-12-27T00:29:24.763Z",
-        "createdBy": "cfixture00000000000000002",
-        "expirationDate": "2027-01-16T00:29:24.748Z",
+        "createdAt": "2026-12-27T00:35:53.489Z",
+        "createdBy": "cfixture00000000000000001",
+        "expirationDate": "2030-01-01T10:00:00.000Z",
         "id": "cfixture00000000000000041",
         "location": {
-          "householdId": "cfixture00000000000000001",
+          "householdId": "cfixture00000000000000002",
           "id": "cfixture00000000000000014",
           "name": "Nevera",
           "parentId": "cfixture00000000000000015"
@@ -22,7 +22,7 @@
           "category": "Lácteos",
           "createdAt": "2026-01-02T10:00:00.000Z",
           "defaultUnit": "l",
-          "householdId": "cfixture00000000000000001",
+          "householdId": "cfixture00000000000000002",
           "id": "cfixture00000000000000007",
           "imageUrl": "https://example.com/leche.jpg",
           "minStock": "2.5",

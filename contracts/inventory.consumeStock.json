@@ -4,12 +4,12 @@
       "json": [
         {
           "batchId": "cfixture00000000000000013",
-          "createdAt": "2026-12-27T00:29:24.788Z",
-          "createdBy": "cfixture00000000000000002",
+          "createdAt": "2026-12-27T00:35:53.514Z",
+          "createdBy": "cfixture00000000000000001",
           "expirationDate": null,
           "id": "cfixture00000000000000042",
           "location": {
-            "householdId": "cfixture00000000000000001",
+            "householdId": "cfixture00000000000000002",
             "id": "cfixture00000000000000014",
             "name": "Nevera",
             "parentId": "cfixture00000000000000015"
@@ -23,7 +23,7 @@
             "category": "Lácteos",
             "createdAt": "2026-01-02T10:00:00.000Z",
             "defaultUnit": "l",
-            "householdId": "cfixture00000000000000001",
+            "householdId": "cfixture00000000000000002",
             "id": "cfixture00000000000000007",
             "imageUrl": "https://example.com/leche.jpg",
             "minStock": "2.5",
@@ -43,12 +43,12 @@
         },
         {
           "batchId": "cfixture00000000000000017",
-          "createdAt": "2026-12-27T00:29:24.793Z",
-          "createdBy": "cfixture00000000000000002",
+          "createdAt": "2026-12-27T00:35:53.518Z",
+          "createdBy": "cfixture00000000000000001",
           "expirationDate": null,
           "id": "cfixture00000000000000043",
           "location": {
-            "householdId": "cfixture00000000000000001",
+            "householdId": "cfixture00000000000000002",
             "id": "cfixture00000000000000014",
             "name": "Nevera",
             "parentId": "cfixture00000000000000015"
@@ -62,7 +62,7 @@
             "category": "Lácteos",
             "createdAt": "2026-01-02T10:00:00.000Z",
             "defaultUnit": "l",
-            "householdId": "cfixture00000000000000001",
+            "householdId": "cfixture00000000000000002",
             "id": "cfixture00000000000000007",
             "imageUrl": "https://example.com/leche.jpg",
             "minStock": "2.5",

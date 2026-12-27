@@ -1,0 +1,37 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "barcode": "8480000200000",
+        "brand": "La Fallera",
+        "category": "Despensa",
+        "createdAt": "2026-12-27T00:35:53.566Z",
+        "defaultUnit": "kg",
+        "householdId": "cfixture00000000000000002",
+        "id": "cfixture00000000000000044",
+        "imageUrl": null,
+        "minStock": "1",
+        "name": "Arroz",
+        "openFoodFactsData": null,
+        "updatedAt": "2026-12-27T00:35:53.566Z"
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "createdAt": [
+            "Date"
+          ],
+          "minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "updatedAt": [
+            "Date"
+          ]
+        }
+      }
+    }
+  }
+}

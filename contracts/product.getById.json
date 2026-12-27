@@ -7,7 +7,7 @@
         "category": "Lácteos",
         "createdAt": "2026-01-02T10:00:00.000Z",
         "defaultUnit": "l",
-        "householdId": "cfixture00000000000000001",
+        "householdId": "cfixture00000000000000002",
         "id": "cfixture00000000000000007",
         "imageUrl": "https://example.com/leche.jpg",
         "minStock": "2.5",
@@ -28,7 +28,7 @@
             "recordedAt": "2026-02-03T10:00:00.000Z",
             "store": {
               "address": null,
-              "householdId": "cfixture00000000000000001",
+              "householdId": "cfixture00000000000000002",
               "id": "cfixture00000000000000010",
               "name": "Frutería"
             },
@@ -45,7 +45,7 @@
             "recordedAt": "2026-02-01T10:00:00.000Z",
             "store": {
               "address": "Calle Mayor 1",
-              "householdId": "cfixture00000000000000001",
+              "householdId": "cfixture00000000000000002",
               "id": "cfixture00000000000000012",
               "name": "Mercadona"
             },
@@ -57,11 +57,11 @@
           {
             "batchId": null,
             "createdAt": "2026-02-04T10:00:00.000Z",
-            "createdBy": "cfixture00000000000000002",
-            "expirationDate": "2026-12-24T00:29:24.022Z",
+            "createdBy": "cfixture00000000000000001",
+            "expirationDate": "2026-12-24T00:35:52.814Z",
             "id": "cfixture00000000000000013",
             "location": {
-              "householdId": "cfixture00000000000000001",
+              "householdId": "cfixture00000000000000002",
               "id": "cfixture00000000000000014",
               "name": "Nevera",
               "parentId": "cfixture00000000000000015"
@@ -78,8 +78,8 @@
           {
             "batchId": null,
             "createdAt": "2026-02-03T10:00:00.000Z",
-            "createdBy": "cfixture00000000000000002",
-            "expirationDate": "2027-01-02T00:29:24.019Z",
+            "createdBy": "cfixture00000000000000001",
+            "expirationDate": "2027-01-02T00:35:52.811Z",
             "id": "cfixture00000000000000016",
             "location": null,
             "locationId": null,
@@ -94,7 +94,7 @@
           {
             "batchId": "cfixture00000000000000017",
             "createdAt": "2026-02-02T10:00:00.000Z",
-            "createdBy": "cfixture00000000000000002",
+            "createdBy": "cfixture00000000000000001",
             "expirationDate": null,
             "id": "cfixture00000000000000018",
             "location": null,
@@ -110,11 +110,11 @@
           {
             "batchId": null,
             "createdAt": "2026-02-01T10:00:00.000Z",
-            "createdBy": "cfixture00000000000000002",
-            "expirationDate": "2026-12-29T00:29:24.011Z",
+            "createdBy": "cfixture00000000000000001",
+            "expirationDate": "2026-12-29T00:35:52.804Z",
             "id": "cfixture00000000000000017",
             "location": {
-              "householdId": "cfixture00000000000000001",
+              "householdId": "cfixture00000000000000002",
               "id": "cfixture00000000000000014",
               "name": "Nevera",
               "parentId": "cfixture00000000000000015"

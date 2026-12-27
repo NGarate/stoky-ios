@@ -9,5 +9,8 @@
       },
       "message": "Too many registrations from this address. Try again in a little while."
     }
+  },
+  "headers": {
+    "retry-after": "3600"
   }
 }

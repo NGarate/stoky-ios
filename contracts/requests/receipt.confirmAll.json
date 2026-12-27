@@ -1,0 +1,26 @@
+{
+  "json": {
+    "items": [
+      {
+        "action": "MATCH",
+        "productId": "cfixture00000000000000007",
+        "receiptItemId": "cfixture00000000000000023"
+      },
+      {
+        "action": "CREATE",
+        "customName": "Garbanzos cocidos",
+        "receiptItemId": "cfixture00000000000000024"
+      },
+      {
+        "action": "SKIP",
+        "receiptItemId": "cfixture00000000000000026"
+      },
+      {
+        "action": "MATCH",
+        "productId": "cfixture00000000000000008",
+        "receiptItemId": "cfixture00000000000000025"
+      }
+    ],
+    "receiptId": "cfixture00000000000000022"
+  }
+}

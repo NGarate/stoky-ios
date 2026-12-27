@@ -1,0 +1,10 @@
+{
+  "json": {
+    "barcode": "8480000200000",
+    "brand": "La Fallera",
+    "category": "Despensa",
+    "defaultUnit": "kg",
+    "minStock": 1,
+    "name": "Arroz"
+  }
+}

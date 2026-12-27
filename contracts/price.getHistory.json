@@ -12,7 +12,7 @@
           "recordedAt": "2026-02-01T10:00:00.000Z",
           "store": {
             "address": "Calle Mayor 1",
-            "householdId": "cfixture00000000000000001",
+            "householdId": "cfixture00000000000000002",
             "id": "cfixture00000000000000012",
             "name": "Mercadona"
           },
@@ -30,7 +30,7 @@
           "recordedAt": "2026-02-03T10:00:00.000Z",
           "store": {
             "address": null,
-            "householdId": "cfixture00000000000000001",
+            "householdId": "cfixture00000000000000002",
             "id": "cfixture00000000000000010",
             "name": "Frutería"
           },

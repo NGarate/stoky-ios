@@ -2,7 +2,7 @@
   "result": {
     "data": {
       "json": {
-        "checkedAt": "2026-12-27T00:29:24.722Z",
+        "checkedAt": "2026-12-27T00:35:53.459Z",
         "id": "cfixture00000000000000035",
         "isChecked": true,
         "product": {
@@ -11,7 +11,7 @@
           "category": null,
           "createdAt": "2026-01-02T10:00:00.000Z",
           "defaultUnit": "unit",
-          "householdId": "cfixture00000000000000001",
+          "householdId": "cfixture00000000000000002",
           "id": "cfixture00000000000000006",
           "imageUrl": null,
           "minStock": null,
