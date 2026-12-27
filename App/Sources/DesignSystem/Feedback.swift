@@ -1,4 +1,5 @@
 import Accessibility
+import StokyCore
 import SwiftUI
 
 /// What a list says when it is empty (`src/components/ui/empty-state.tsx`):
@@ -93,16 +94,8 @@ struct FormErrorSummary: View {
     }
 }
 
-/// What a query without data is doing. A screen draws its `PageHeader` first
-/// and one of these under it, so loading does not move the header.
-nonisolated enum LoadPhase {
-    case loading
-    /// No signal, and nothing cached for this screen.
-    case nothingSaved
-    case failed
-}
-
-/// A whole screen without its data (`RouteState`).
+/// A whole screen without its data (`RouteState`). A screen draws its
+/// `PageHeader` first and this under it, so loading does not move the header.
 struct PageState: View {
     let phase: LoadPhase
     let onRetry: () -> Void
