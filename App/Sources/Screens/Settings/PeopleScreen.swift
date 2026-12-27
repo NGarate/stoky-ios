@@ -138,7 +138,8 @@ private struct MemberRow: View {
                 if isRemoving { question } else { controls }
                 if let failure { DangerBox(Messages.text(failure)) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // Wider than any row, so that it takes the whole line.
+            .frame(idealWidth: PageWidth.index.rawValue, maxWidth: .infinity, alignment: .leading)
             .disabled(isWorking)
         }
     }
