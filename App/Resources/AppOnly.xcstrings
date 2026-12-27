@@ -568,13 +568,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se cambia en la web de tu servidor. La app todavía no puede pedir ese código: si esta sesión se cierra, no podrás volver a entrar aquí hasta que la desactives."
+            "value": "Se cambia en la web de tu servidor. Si esta sesión se cierra, la app te pedirá el código para volver a entrar. Si tu servidor aún tiene una versión que no lo acepta desde la app, solo podrás entrar en la web."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You change it from your server's web page. The app cannot ask for that code yet: if this session ends, you will not be able to sign in here again until you turn it off."
+            "value": "You change it from your server's web page. If this session ends, the app will ask for the code to sign you in again. If your server still has a version that does not take it from the app, you will only be able to sign in on the web."
           }
         }
       }
@@ -585,13 +585,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se activa en la web de tu servidor. La app todavía no puede pedir ese código: si la activas, no podrás volver a entrar aquí cuando esta sesión se cierre."
+            "value": "Se activa en la web de tu servidor. Cuando vuelvas a entrar aquí, la app te pedirá el código. Si tu servidor aún tiene una versión que no lo acepta desde la app, solo podrás entrar en la web."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You turn it on from your server's web page. The app cannot ask for that code yet: if you turn it on, you will not be able to sign in here again once this session ends."
+            "value": "You turn it on from your server's web page. When you sign in here again, the app will ask for the code. If your server still has a version that does not take it from the app, you will only be able to sign in on the web."
           }
         }
       }

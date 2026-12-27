@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Seguridad y acceso (`src/app/(dashboard)/settings/security/page.tsx`): where
 /// this account is signed in, and its password. Two-step verification and
-/// passkeys are shown and changed on the web: the app cannot sign in with them.
+/// passkeys are changed on the web. Whether this server takes a two-step code
+/// from the app it says only when asked to sign in, so the words are for both.
 struct SecurityScreen: View {
     @Environment(AccountSession.self) private var session
     @Environment(ReadCache.self) private var reads
