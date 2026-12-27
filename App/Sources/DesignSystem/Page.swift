@@ -52,8 +52,11 @@ struct PageScaffold<Content: View>: View {
                 .environment(\.revealInPage, { id in proxy.scrollTo(id, anchor: .top) })
         }
         .scrollDismissesKeyboard(.interactively)
-        .scrollEdgeEffectStyle(.hard, for: .all)
-        .background(Color.stokyBackground)
+        // Hard is a white band at rest, and there is nothing in the top bar to read.
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .scrollEdgeEffectStyle(.hard, for: .bottom)
+        // Under the keyboard too: its corners show what is behind.
+        .background { Color.stokyBackground.ignoresSafeArea() }
         .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
             if let primaryAction, !keyboardUp { primaryAction }
         }
