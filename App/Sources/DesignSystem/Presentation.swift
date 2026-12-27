@@ -33,25 +33,28 @@ private struct SheetPanel: ViewModifier {
     @Environment(\.dismiss) private var dismiss
 
     func body(content: Content) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.l) {
-                HStack(alignment: .top, spacing: Spacing.s) {
-                    Text(title)
-                        .font(.stokyDialogTitle)
-                        .foregroundStyle(Color.stokyHeading)
-                        .frame(maxWidth: .infinity, minHeight: Metrics.minimumTarget, alignment: .leading)
-                        .accessibilityAddTraits(.isHeader)
-                    Button {
-                        dismiss()
-                    } label: {
-                        GlyphImage(.x)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.l) {
+                    HStack(alignment: .top, spacing: Spacing.s) {
+                        Text(title)
+                            .font(.stokyDialogTitle)
+                            .foregroundStyle(Color.stokyHeading)
+                            .frame(maxWidth: .infinity, minHeight: Metrics.minimumTarget, alignment: .leading)
+                            .accessibilityAddTraits(.isHeader)
+                        Button {
+                            dismiss()
+                        } label: {
+                            GlyphImage(.x)
+                        }
+                        .buttonStyle(.stoky(.ghost, size: .icon))
+                        .accessibilityLabel(Text(Messages.text("common.close")))
                     }
-                    .buttonStyle(.stoky(.ghost, size: .icon))
-                    .accessibilityLabel(Text(Messages.text("common.close")))
+                    content
                 }
-                content
+                .padding(Spacing.l)
             }
-            .padding(Spacing.l)
+            .environment(\.revealInPage, { id in proxy.scrollTo(id, anchor: .top) })
         }
         .scrollDismissesKeyboard(.interactively)
         .presentationBackground(Color.stokyCard)

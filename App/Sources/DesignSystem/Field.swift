@@ -74,7 +74,8 @@ private struct InputBox: ViewModifier {
     }
 }
 
-private struct BoxChrome: ViewModifier {
+/// The box itself, for the controls of this directory that are not a plain text field.
+struct BoxChrome: ViewModifier {
     let fill: Color
     let focused: Bool
 

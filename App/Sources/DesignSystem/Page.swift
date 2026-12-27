@@ -47,7 +47,9 @@ struct PageScaffold<Content: View>: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            page.onChange(of: refusals) { proxy.scrollTo(pageTop, anchor: .top) }
+            page
+                .onChange(of: refusals) { proxy.scrollTo(pageTop, anchor: .top) }
+                .environment(\.revealInPage, { id in proxy.scrollTo(id, anchor: .top) })
         }
         .scrollDismissesKeyboard(.interactively)
         .scrollEdgeEffectStyle(.hard, for: .all)
