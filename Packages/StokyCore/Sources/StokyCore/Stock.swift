@@ -19,7 +19,7 @@ public enum Stock {
     }
 
     /// The badge every stock row wears. `ok` is never tinted on the row;
-    /// `warn` and `danger` always come with the word (REDESIGN_PLAN §8).
+    /// `warn` and `danger` always come with the word (the web's `docs/DECISIONS.md`, ACCESSIBILITY).
     public enum State: String, Sendable {
         case ok, low, empty
 
