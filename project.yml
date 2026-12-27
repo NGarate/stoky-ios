@@ -68,7 +68,12 @@ targets:
   StokyTests:
     type: bundle.unit-test
     platform: iOS
-    sources: App/Tests
+    sources:
+      - App/Tests
+      # What the server answered, for the screens to draw.
+      - path: contracts
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: Stoky
     settings:
