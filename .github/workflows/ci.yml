@@ -1,5 +1,5 @@
-# Linux on every push; macOS, which is billed at ten times the price, only for
-# a pull request that changes what it compiles, and only once Linux passes.
+# Linux on every push; macOS, which takes four times as long, only for a pull
+# request that changes what it compiles, and only once Linux passes.
 # The simulator build is unsigned, so no secret is involved.
 name: ci
 
