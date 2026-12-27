@@ -1,6 +1,74 @@
 {
   "sourceLanguage": "es",
   "strings": {
+    "accounts.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir otra cuenta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add another account"
+          }
+        }
+      }
+    },
+    "accounts.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la cuenta de {name} en {server}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open {name}'s account on {server}"
+          }
+        }
+      }
+    },
+    "accounts.unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede leer la cuenta guardada en este dispositivo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account saved on this device cannot be read"
+          }
+        }
+      }
+    },
+    "accounts.unreadableHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele pasar cuando el dispositivo se acaba de encender y todavía no se ha desbloqueado. No se ha perdido nada: vuelve a intentarlo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It usually happens when the device has just been turned on and has not been unlocked yet. Nothing is lost: try again."
+          }
+        }
+      }
+    },
     "permission.adminReason": {
       "extractionState": "manual",
       "localizations": {
@@ -48,6 +116,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stoky is not allowed to use your local network. Allow it in Settings to reach your home server."
+          }
+        }
+      }
+    },
+    "permission.noPasscode": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no tiene código, así que no se puede comprobar que eres tú. Ponle uno en Ajustes o haz este cambio en la web."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device has no passcode, so there is no way to check it is you. Set one in Settings, or make this change on the web."
           }
         }
       }
@@ -103,6 +188,23 @@
         }
       }
     },
+    "setup.addressInvalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe la dirección de tu servidor, por ejemplo https://stoky.midominio.es."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type your server's address, for example https://stoky.mydomain.com."
+          }
+        }
+      }
+    },
     "setup.addressPlaceholder": {
       "extractionState": "manual",
       "localizations": {
@@ -137,6 +239,23 @@
         }
       }
     },
+    "setup.checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
+          }
+        }
+      }
+    },
     "setup.degraded": {
       "extractionState": "manual",
       "localizations": {
@@ -150,6 +269,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server answers, but it reports a problem."
+          }
+        }
+      }
+    },
+    "setup.errorTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido conectar con tu servidor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not connect to your server"
+          }
+        }
+      }
+    },
+    "setup.localNetworkHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si el servidor está en tu red, comprueba en Ajustes que Stoky puede usar la red local."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the server is on your network, check in Settings that Stoky may use the local network."
           }
         }
       }
@@ -188,6 +341,23 @@
         }
       }
     },
+    "setup.unreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido llegar a esa dirección. {reason}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That address could not be reached. {reason}"
+          }
+        }
+      }
+    },
     "setup.untrusted": {
       "extractionState": "manual",
       "localizations": {
@@ -222,6 +392,91 @@
         }
       }
     },
+    "signIn.changeServer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar de servidor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change server"
+          }
+        }
+      }
+    },
+    "signIn.emailRequired": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe tu correo electrónico."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type your email address."
+          }
+        }
+      }
+    },
+    "signIn.errorTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido iniciar sesión"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not sign in"
+          }
+        }
+      }
+    },
+    "signIn.passwordRequired": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe tu contraseña."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type your password."
+          }
+        }
+      }
+    },
+    "signIn.wait": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrás volver a probar en {minutes, plural, one {# minuto} other {# minutos}}."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can try again in {minutes, plural, one {# minute} other {# minutes}}."
+          }
+        }
+      }
+    },
     "signIn.webOnly": {
       "extractionState": "manual",
       "localizations": {
@@ -235,6 +490,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "This account signs in with two-step verification, which the app cannot ask for yet. Sign in on your server's website."
+          }
+        }
+      }
+    },
+    "signOut.anyway": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar sesión de todos modos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out anyway"
+          }
+        }
+      }
+    },
+    "signOut.notRemoved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido borrar la cuenta de este dispositivo. Vuelve a intentarlo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The account could not be removed from this device. Try again."
+          }
+        }
+      }
+    },
+    "signOut.serverNotTold": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido avisar al servidor, así que allí la sesión sigue abierta. Si sigues, se borrará de este dispositivo; para cerrarla también en el servidor, entra en la web, en «Seguridad y acceso»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server could not be told, so the session is still open there. If you go on, it is removed from this device; to end it on the server too, use the website, under “Security and access”."
           }
         }
       }
