@@ -11,17 +11,17 @@ where one reads it.
 
 | Gate | Command | Where it runs | Result |
 |---|---|---|---|
-| `StokyAPI` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyAPI swift:6.4 swift test` | Linux; CI on every push | <!-- FILL: count, pass or fail --> |
-| `StokyCore` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyCore swift:6.4 swift test` | Linux; CI on every push | <!-- FILL: count, pass or fail --> |
-| `App/` parses | `docker run --rm -v "$PWD":/work -w /work swift:6.4 sh -c "find App -name '*.swift' -print0 \| xargs -0 swiftc -frontend -parse"` | Linux; CI on every push | <!-- FILL: pass or fail --> Syntax only: it finds no type error |
-| App builds, simulator tests | `xcodegen generate`, then `xcodebuild test -project Stoky.xcodeproj -scheme Stoky -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' CODE_SIGNING_ALLOWED=NO` | macOS runner; CI on pull requests that touch the app | <!-- FILL: count, pass or fail, run id and commit --> |
+| `StokyAPI` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyAPI swift:6.4 swift test` | Linux; CI on every push | 44 tests in 8 suites pass |
+| `StokyCore` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyCore swift:6.4 swift test` | Linux; CI on every push | 475 tests in 54 suites and 12 XCTest pass |
+| `App/` parses | `docker run --rm -v "$PWD":/work -w /work swift:6.4 sh -c "find App -name '*.swift' -print0 \| xargs -0 swiftc -frontend -parse"` | Linux; CI on every push | Passes. Syntax only: it finds no type error |
+| App builds, simulator tests | `xcodegen generate`, then `xcodebuild test -project Stoky.xcodeproj -scheme Stoky -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' CODE_SIGNING_ALLOWED=NO` | macOS runner; CI on pull requests that touch the app | 13 tests in 3 suites pass; run 52050839023 at `82c9438` |
 | Server's shapes | `bun scripts/capture-contracts.ts --check` | Linux with Docker; weekly workflow | 89 fixtures have the shapes of `stoky` `c6bbb235` |
 | Colours are the web's | `bun scripts/sync-tokens.ts --check` | by hand | 39 colours match `c6bbb235` |
 | Strings are the web's | `bun scripts/sync-messages.ts && git diff --exit-code App/Resources/Localizable.xcstrings` | by hand | 1171 keys, no difference from `c6bbb235` |
 
 CI is `.github/workflows/ci.yml`. A package that runs no tests fails it, and so
 does any command in a pipe. The last green run is
-<!-- FILL: run id --> (`gh run view <id>`).
+52050839023 (`gh run view 52050839023`).
 
 Which breakages were seen to turn which tests red is in the commit messages
 (`git log`).
@@ -41,16 +41,17 @@ Which breakages were seen to turn which tests red is in the commit messages
 
 ## What the macOS runner has shown
 
-`gh run view 52044953298 --log`, at `bd99e73`: Xcode 27.2 compiled and linked the
-app, and its tests ran on an iPhone 17 simulator with iOS 27.2. They resolve real
+`gh run view 52050839023 --log`, at `82c9438`: Xcode 27.2 compiled and linked the
+app with all 27 screens, warnings as errors, and its tests ran on an iPhone 17 simulator with iOS 27.2. They resolve real
 strings, every colour in both themes and every symbol from the built bundle.
 
 It has not shown:
 
 - **iOS 26.** The app is compiled for a deployment target of 26.0. The runner's
   simulator is iOS 27.2, so nothing has run on iOS 26.
-- **What a screen looks like.** There is no screenshot test yet, and nobody has
-  seen the app beside the web.
+- **Any screen.** The simulator tests open none: the 27 screens compile, and
+  what they decide is tested in `StokyCore` on Linux. There is no screenshot
+  test, and nobody has seen the app beside the web.
 - **The queue on iOS.** Its tests, including a killed writer and a reopened file,
   run on Linux; no simulator test enqueues a change and finds it again.
 
