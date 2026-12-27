@@ -273,6 +273,176 @@
         }
       }
     },
+    "settings.accountCurrent": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abierta ahora"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open now"
+          }
+        }
+      }
+    },
+    "settings.accountServer": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servidor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server"
+          }
+        }
+      }
+    },
+    "settings.accountsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuentas en este dispositivo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts on this device"
+          }
+        }
+      }
+    },
+    "settings.languageHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El idioma de la app se cambia en Ajustes, en «Idioma»; el de la web no cambia."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You change the app's language in Settings, under “Language”; the web's does not change."
+          }
+        }
+      }
+    },
+    "settings.openSecurityWeb": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir «Seguridad y acceso» en la web"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open “Security and access” on the web"
+          }
+        }
+      }
+    },
+    "settings.passkeysOnWeb": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llaves de acceso se añaden y se quitan en la web de tu servidor. La app todavía no puede usarlas para entrar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You add and remove passkeys from your server's web page. The app cannot use them to sign in yet."
+          }
+        }
+      }
+    },
+    "settings.passwordEndsSessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cerrarán tus sesiones en todos los dispositivos, también en este. Tendrás que volver a entrar con la contraseña nueva."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will be signed out on every device, including this one. You will need to sign in again with the new password."
+          }
+        }
+      }
+    },
+    "settings.preferencesDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La duración de los avisos se guarda en tu cuenta, así que te acompaña a cualquier dispositivo donde entres. El idioma y el tema son de este dispositivo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How long notices last is saved to your account, so it follows you to any device where you sign in. The language and the theme belong to this device."
+          }
+        }
+      }
+    },
+    "settings.twoFactorIsOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cambia en la web de tu servidor. La app todavía no puede pedir ese código: si esta sesión se cierra, no podrás volver a entrar aquí hasta que la desactives."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You change it from your server's web page. The app cannot ask for that code yet: if this session ends, you will not be able to sign in here again until you turn it off."
+          }
+        }
+      }
+    },
+    "settings.twoFactorOnWeb": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se activa en la web de tu servidor. La app todavía no puede pedir ese código: si la activas, no podrás volver a entrar aquí cuando esta sesión se cierre."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You turn it on from your server's web page. The app cannot ask for that code yet: if you turn it on, you will not be able to sign in here again once this session ends."
+          }
+        }
+      }
+    },
     "setup.address": {
       "extractionState": "manual",
       "localizations": {
