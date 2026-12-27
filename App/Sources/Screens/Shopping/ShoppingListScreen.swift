@@ -247,7 +247,8 @@ private struct ShoppingItemFields: View {
     let onStore: (String?) -> Void
 
     var body: some View {
-        FieldRow {
+        // The shop's name may take two lines, and the labels stay level.
+        FieldRow(alignment: .top) {
             detail(Messages.text("shopping.quantityLabel")) {
                 HStack(spacing: Spacing.s) {
                     TextField("", text: $quantity)

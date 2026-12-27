@@ -203,15 +203,19 @@ struct ScanButton: View {
 
 /// A field and its button side by side, or one under the other when the text is large.
 struct FieldRow<Content: View>: View {
+    private let alignment: VerticalAlignment
     private let content: Content
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    init(alignment: VerticalAlignment = .bottom, @ViewBuilder content: () -> Content) {
+        self.alignment = alignment
+        self.content = content()
+    }
 
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
-            : AnyLayout(HStackLayout(alignment: .bottom, spacing: Spacing.s))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: Spacing.s))
         layout { content }
     }
 }
