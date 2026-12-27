@@ -1,3 +1,4 @@
+import StokyAPI
 import StokyCore
 import SwiftUI
 import Testing
@@ -13,6 +14,8 @@ struct ScreenTests {
         enum Place {
             /// Nobody is signed in: which server, or which person.
             case signIn(addressed: Bool)
+            /// The password was right: the code, and a backup one refused for being empty.
+            case signInCode(BearerSignIn.CodeKind)
             /// The first time, before the tabs.
             case startQuestion
             case tab(AppTab, [Route])
@@ -33,6 +36,8 @@ struct ScreenTests {
         static let all = [
             Screen("sign-in", .signIn(addressed: false)),
             Screen("sign-in-password", .signIn(addressed: true)),
+            Screen("sign-in-code", .signInCode(.totp)),
+            Screen("sign-in-backup-code", .signInCode(.backup)),
             Screen("start-question", .startQuestion),
             Screen("account", .accountSheet),
 
@@ -106,6 +111,16 @@ struct ScreenTests {
             return AnyView(RootView().environment(accounts).tint(Color.stokyPrimary))
         case .signIn(addressed: true):
             return AnyView(SignInScreen(await phone.addressed(accounts)).tint(Color.stokyPrimary))
+        case .signInCode(let kind):
+            phone.server.asksForCode = true
+            let flow = await phone.addressed(accounts)
+            flow.email = "paula@example.com"
+            flow.password = "secret"
+            await flow.signIn()
+            flow.useCode(kind)
+            #expect(flow.codeKind == kind)
+            if kind == .backup { await flow.verifyCode() }
+            return AnyView(SignInScreen(flow).tint(Color.stokyPrimary))
         case .startQuestion:
             _ = try await phone.signIn(accounts)
             return AnyView(RootView().environment(accounts).tint(Color.stokyPrimary))

@@ -10,6 +10,7 @@ final class CapturedServer: HTTPTransport {
     private(set) var unanswered: [String] = []
     private(set) var lastAsked = ContinuousClock.now
     var isReachable = true
+    var asksForCode = false
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         lastAsked = .now
@@ -17,12 +18,12 @@ final class CapturedServer: HTTPTransport {
         let url = request.url!
         let body: Data? = switch url.lastPathComponent {
         case "health": Data(#"{"status":"ok"}"#.utf8)
-        case "email": try signIn()
+        case "email": try signIn(asksForCode ? "auth.sign-in.two-factor" : "auth.sign-in")
         case let procedure: capture(procedure)
         }
         if body == nil { unanswered.append(url.path) }
         let response = HTTPURLResponse(url: url, statusCode: body == nil ? 404 : 200, httpVersion: "HTTP/1.1",
-                                       headerFields: ["set-auth-token": "token"])!
+                                       headerFields: ["set-auth-token": "token", "x-stoky-two-factor": "challenge"])!
         return (body ?? Data(), response)
     }
 
@@ -31,9 +32,9 @@ final class CapturedServer: HTTPTransport {
             .flatMap { try? Data(contentsOf: $0) }
     }
 
-    /// The one capture that wraps its body with the status and the headers.
-    private func signIn() throws -> Data? {
-        guard let whole = capture("auth.sign-in"),
+    /// These captures wrap their body with the status and the headers.
+    private func signIn(_ name: String) throws -> Data? {
+        guard let whole = capture(name),
               let exchange = try JSONSerialization.jsonObject(with: whole) as? [String: Any],
               let body = exchange["body"] else { return nil }
         return try JSONSerialization.data(withJSONObject: body)

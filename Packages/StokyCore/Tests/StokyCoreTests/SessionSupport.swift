@@ -17,6 +17,7 @@ final class ScriptedServer: HTTPTransport {
 
     var health = Answer(body: #"{"status":"ok"}"#)
     var signIn = Answer.signedIn("t1")
+    var code = Answer.signedIn("t2")
     var signOut = Answer(body: #"{"success":true}"#)
     var me = Answer.me(role: "MEMBER")
     /// By procedure; one that is not here succeeds.
@@ -43,6 +44,9 @@ final class ScriptedServer: HTTPTransport {
             answer = health
         } else if path.hasSuffix("sign-in/email") {
             answer = signIn
+        } else if path.contains("two-factor/verify-") {
+            await gate?.pass()
+            answer = code
         } else if path.hasSuffix("sign-out") {
             answer = signOut
         } else if path.hasSuffix("auth.me") {
@@ -62,6 +66,9 @@ extension ScriptedServer.Answer {
         Self(headers: ["set-auth-token": token],
              body: #"{"user":{"id":"\#(userId)","email":"noel@example.org","name":"Noel"}}"#)
     }
+
+    static let asksForCode = Self(headers: ["x-stoky-two-factor": "stoky.two_factor=2fa.sig%3D"],
+                                  body: #"{"twoFactorRedirect":true,"twoFactorMethods":["totp"]}"#)
 
     static func refused(_ status: Int, _ code: String, retryAfter: Int? = nil) -> Self {
         Self(status: status, headers: retryAfter.map { ["Retry-After": "\($0)"] } ?? [:], body: #"{"code":"\#(code)"}"#)

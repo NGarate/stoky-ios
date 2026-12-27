@@ -1,4 +1,5 @@
 import Accessibility
+import StokyAPI
 import StokyCore
 import SwiftUI
 
@@ -43,7 +44,9 @@ private struct SignInForm: View {
                 title: Messages.app(flow.server == nil ? "setup.errorTitle" : "signIn.errorTitle"),
                 messages: flow.refusal?.messages ?? [],
                 refusals: flow.refusals)
-            if let server = flow.server {
+            if let kind = flow.codeKind {
+                code(kind)
+            } else if let server = flow.server {
                 password(server.baseURL.serverName)
             } else {
                 address
@@ -51,6 +54,9 @@ private struct SignInForm: View {
         }
         .onChange(of: flow.server) {
             if flow.server != nil { AccessibilityNotification.Announcement(Messages.app("setup.ok")).post() }
+        }
+        .onChange(of: flow.codeKind) {
+            if let kind = flow.codeKind { AccessibilityNotification.Announcement(kind.title).post() }
         }
     }
 
@@ -106,6 +112,41 @@ private struct SignInForm: View {
             .disabled(flow.isWorking)
     }
 
+    /// The authenticator's code, or one button away a backup one.
+    @ViewBuilder private func code(_ kind: BearerSignIn.CodeKind) -> some View {
+        PageSection(title: kind.title) {
+            if kind == .totp {
+                Field(label: Messages.text("auth.totpLabel"), hint: Messages.text("auth.totpHint"), error: error(.code)) {
+                    TextField("", text: $flow.code)
+                        .keyboardType(.numberPad)
+                        .textContentType(.oneTimeCode)
+                        .stokyInput()
+                }
+            } else {
+                Field(label: Messages.text("auth.backupCodeLabel"), hint: Messages.text("auth.backupCodeHint"),
+                      error: error(.backupCode)) {
+                    TextField("", text: $flow.code)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .submitLabel(.go)
+                        .onSubmit(verifyCode)
+                        .stokyInput()
+                }
+            }
+            Button(Messages.text(kind == .totp ? "auth.useBackupCode" : "auth.useTotp")) {
+                flow.useCode(kind == .totp ? .backup : .totp)
+            }
+            .buttonStyle(.stoky(.link))
+        }
+        .disabled(flow.isWorking)
+        Button(Messages.text(flow.isWorking ? "auth.twoFactorVerifying" : "auth.twoFactorVerify"), action: verifyCode)
+            .buttonStyle(.stoky(fullWidth: true))
+            .disabled(flow.isWorking)
+        Button(Messages.text("auth.twoFactorBack")) { flow.backToPassword() }
+            .buttonStyle(.stoky(.outline, fullWidth: true))
+            .disabled(flow.isWorking)
+    }
+
     private func error(_ field: SignInFlow.Field) -> String? {
         flow.isMissing(field) ? field.missingMessage : nil
     }
@@ -117,6 +158,14 @@ private struct SignInForm: View {
     private func signIn() {
         Task { await flow.signIn() }
     }
+
+    private func verifyCode() {
+        Task { await flow.verifyCode() }
+    }
+}
+
+private extension BearerSignIn.CodeKind {
+    var title: String { Messages.text(self == .totp ? "auth.twoFactorTitle" : "auth.backupCodeTitle") }
 }
 
 private extension SignInFlow.Field {
@@ -125,6 +174,8 @@ private extension SignInFlow.Field {
         case .address: Messages.app("setup.addressInvalid")
         case .email: Messages.app("signIn.emailRequired")
         case .password: Messages.app("signIn.passwordRequired")
+        case .code: Messages.text("twoFactorSettings.codeMissing")
+        case .backupCode: Messages.app("signIn.backupCodeRequired")
         }
     }
 }
@@ -135,7 +186,7 @@ private extension SignInFlow.Refusal {
     var messages: [String] {
         switch self {
         case .missing(let fields):
-            [SignInFlow.Field.address, .email, .password].filter(fields.contains).map(\.missingMessage)
+            [SignInFlow.Field.address, .email, .password, .code, .backupCode].filter(fields.contains).map(\.missingMessage)
         case .notStoky(let status):
             [Messages.app("setup.notStoky", ["status": status])]
         case .untrusted:
@@ -146,6 +197,16 @@ private extension SignInFlow.Refusal {
             [Messages.text("auth.invalidCredentials")]
         case .twoStepRequired:
             [Messages.app("signIn.webOnly")]
+        case .wrongCode(let kind):
+            [Messages.text(kind == .totp ? "auth.twoFactorInvalidCode" : "auth.backupCodeInvalid")]
+        case .codeExpired:
+            [Messages.text("auth.twoFactorExpired")]
+        case .codeLocked:
+            [Messages.text("auth.twoFactorLocked")]
+        case .codesSpent:
+            [Messages.text("auth.twoFactorCodesSpent")]
+        case .codeUnreadable:
+            [Messages.text("auth.twoFactorUnreadable")]
         case .rateLimited(let account, let minutes):
             [Messages.text(account ? "auth.accountTooManyAttempts" : "auth.tooManyAttempts")]
                 + (minutes.map { [Messages.app("signIn.wait", ["minutes": $0])] } ?? [])

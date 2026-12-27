@@ -834,6 +834,23 @@
         }
       }
     },
+    "signIn.backupCodeRequired": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe uno de tus códigos de recuperación."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type one of your recovery codes."
+          }
+        }
+      }
+    },
     "signIn.changeServer": {
       "extractionState": "manual",
       "localizations": {
