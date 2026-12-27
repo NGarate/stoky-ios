@@ -47,6 +47,8 @@ struct BarcodeScanner: View {
         }
         .sensoryFeedback(.success, trigger: reads)
         .onChange(of: complaint) { say(complaint) }
+        // A refused lookup hands the code back to the typed field, ready to correct.
+        .onChange(of: error) { if error != nil { isTyping = true } }
     }
 
     // MARK: The camera
