@@ -24,11 +24,14 @@ struct ScreenTests {
 
         let name: String
         let place: Place
+        /// Captures other than each procedure's own.
+        let captures: [String: String]
         var testDescription: String { name }
 
-        init(_ name: String, _ place: Place) {
+        init(_ name: String, _ place: Place, captures: [String: String] = [:]) {
             self.name = name
             self.place = place
+            self.captures = captures
         }
 
         private static let milk = "cfixture00000000000000007"
@@ -61,6 +64,7 @@ struct ScreenTests {
             Screen("move-consume", .tab(.inventory, [.moveStock(.consume)])),
 
             Screen("receipts", .tab(.receipts, [])),
+            Screen("receipts-more", .tab(.receipts, []), captures: ["receipt.list": "receipt.list.page"]),
             Screen("upload-receipt", .tab(.receipts, [.uploadReceipt()])),
             Screen("review-receipt", .tab(.receipts, [.reviewReceipt(id: "cfixture00000000000000022")])),
             Screen("applied-receipt", .tab(.receipts, [.appliedReceipt(id: "cfixture00000000000000020")])),
@@ -78,6 +82,7 @@ struct ScreenTests {
     @Test(arguments: Screen.all)
     func draws(_ screen: Screen) async throws {
         let phone = TestPhone()
+        phone.server.captures = screen.captures
         defer { phone.wipe() }
         let accounts = phone.launch()
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)

@@ -63,7 +63,7 @@ struct StockHistoryScreen: View {
         } else {
             StockChart(lines: ledger.lines, summary: summary(ledger, unit: product.defaultUnit)).productsPanel()
             ForEach(ledger.lines) { line in row(line, unit: product.defaultUnit) }
-            if history.hasMore { more }
+            LoadMoreButton(loader: history, page: "products.history")
         }
     }
 
@@ -81,17 +81,5 @@ struct StockHistoryScreen: View {
                     value: line.entry.location?.name ?? Messages.text("products.history.noLocation")),
             RowMeta(label: Messages.text("products.history.totalHeader"), value: Quantity.text(line.total, unit, Messages.text)),
         ])
-    }
-
-    private var more: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Button(Messages.text(history.isLoadingMore ? "products.history.loadingMore" : "products.history.loadMore")) {
-                Task { await history.loadMore() }
-            }
-            .buttonStyle(.stoky())
-            .disabled(history.isLoadingMore)
-            // Beside the button too: the line at the top is a hundred rows away.
-            ProductsStatusLine(text: history.couldNotRefresh ? Messages.text("household.loadFailedTitle") : nil)
-        }
     }
 }

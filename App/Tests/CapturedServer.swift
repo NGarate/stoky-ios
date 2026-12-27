@@ -11,6 +11,8 @@ final class CapturedServer: HTTPTransport {
     private(set) var lastAsked = ContinuousClock.now
     var isReachable = true
     var asksForCode = false
+    /// Procedures to answer with another capture than their own.
+    var captures: [String: String] = [:]
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         lastAsked = .now
@@ -19,7 +21,7 @@ final class CapturedServer: HTTPTransport {
         let body: Data? = switch url.lastPathComponent {
         case "health": Data(#"{"status":"ok"}"#.utf8)
         case "email": try signIn(asksForCode ? "auth.sign-in.two-factor" : "auth.sign-in")
-        case let procedure: capture(procedure)
+        case let procedure: capture(captures[procedure] ?? procedure)
         }
         if body == nil { unanswered.append(url.path) }
         let response = HTTPURLResponse(url: url, statusCode: body == nil ? 404 : 200, httpVersion: "HTTP/1.1",

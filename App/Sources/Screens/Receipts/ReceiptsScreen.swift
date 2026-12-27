@@ -6,7 +6,7 @@ import SwiftUI
 struct ReceiptsScreen: View {
     @Environment(ReadCache.self) private var reads
     @Environment(Navigator.self) private var navigator
-    @State private var receipts = Loader(Procedures.Receipt.list, ReceiptListInput(limit: 50))
+    @State private var receipts = Loader(Procedures.Receipt.list, ReceiptListInput(limit: 50), paging: .receipts)
 
     private var title: String { Messages.text("receipts.title") }
 
@@ -23,6 +23,7 @@ struct ReceiptsScreen: View {
                     }
                 }
                 ForEach(rows) { receipt in row(receipt) }
+                LoadMoreButton(loader: receipts, page: "receipts")
             } else {
                 PageState(phase: receipts.phase) { Task { await receipts.refresh() } }
             }

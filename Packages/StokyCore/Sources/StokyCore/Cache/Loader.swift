@@ -31,6 +31,17 @@ public extension Paging where Input == StockHistoryInput, Output == StockHistory
     }
 }
 
+public extension Paging where Input == ReceiptListInput, Output == ReceiptPage {
+    static var receipts: Self {
+        Paging { input, page in
+            page.nextCursor.map { ReceiptListInput(limit: input.limit, cursor: $0) }
+        } append: { shown, next in
+            shown.items += next.items
+            shown.nextCursor = next.nextCursor
+        }
+    }
+}
+
 /// One read of one screen, created by it and gone with it: what the device last
 /// saw at once, then what the server says.
 ///

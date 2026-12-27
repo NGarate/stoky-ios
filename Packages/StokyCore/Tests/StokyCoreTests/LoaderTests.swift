@@ -371,6 +371,19 @@ struct LoaderTests {
         await more
         #expect(list.value?.entries.map(\.id) == ["a", "b"])
     }
+
+    @Test func receiptsGoOnFromTheLastOne() async throws {
+        let (page, rest) = try (contract("receipt.list.page"), contract("receipt.list"))
+        shelf.server.answer = { .init(body: String(decoding: $0.contains("cursor") ? rest : page, as: UTF8.self)) }
+        let list = Loader(Procedures.Receipt.list, ReceiptListInput(limit: 50), paging: .receipts)
+        await list.load(from: shelf.open())
+        let next = try #require(list.value?.nextCursor)
+        #expect(list.hasMore)
+        await list.loadMore()
+        #expect(shelf.server.asked.last == #"receipt.list {"cursor":"\#(next)","limit":50}"#)
+        #expect(list.value?.items.count == 4)
+        #expect(!list.hasMore)
+    }
 }
 
 extension ProductListInput {
