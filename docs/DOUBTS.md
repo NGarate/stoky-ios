@@ -199,8 +199,8 @@ the challenge in a header on the existing endpoints, no new endpoint. Open for
 the owner: does any account in the household use two-step.
 
 *Superseded, 2026-12-27:* two accounts will use it, so the refusal would lock them
-out. The server gained that header on a branch (`fa7e3c03`, D156 there; not merged
-yet) and the app asks for the code. The refusal stays for a server without it
+out. The server gained that header on a branch (`6356ece1`, D156 there; the draft
+nogcode/stoky#63) and the app asks for the code. The refusal stays for a server without it
 (`PLAN.md` §2.2, §7).
 
 ## D10. A write that was applied and whose answer could not be read

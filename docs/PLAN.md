@@ -16,7 +16,7 @@ its own: a self-hosted product whose mobile client phones home is not self-hoste
 
 **2.1 The server's own API, with nothing added.** A hand-written client speaks tRPC 11
 and superjson, one request per call. A REST or OpenAPI façade lost: it is a second
-contract to authorise, limit and test for 73 procedures. No maintained generator exists
+contract to authorise, limit and test for 72 procedures. No maintained generator exists
 for Swift. Done without: the language is iOS's per-app setting, the starting screen is
 kept on the device, and nobody asks for the server's version, passkeys or whether
 registration is open. The cost, a changed shape that fails only at run time, is what the
@@ -171,8 +171,8 @@ nothing signals that reading has ended, so `getStatus` is polled.
 
 ## 7. What the web owes back
 
-**The second step of a sign-in without cookies** (D156 there): written on the branch
-`feat/native-second-step-2026-12-27` (`fa7e3c03`), and on 2026-12-27 neither merged nor
+**The second step of a sign-in without cookies** (D156 there): written in the draft
+nogcode/stoky#63 (`25f1edf7`, `6356ece1`), and on 2026-12-27 neither merged nor
 deployed. Until it is, an account with two-step verification cannot sign in here.
 
 Rules that exist here first: the first-attempt stamp and the 80-day gate (`ISSUES.md`

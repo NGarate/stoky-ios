@@ -1,8 +1,9 @@
 # What the Stoky server speaks
 
-Read against `stoky` at `c6bbb235` (2026-12-14, `0.2.0-alpha.1`) on
-2026-12-27. Every path below is a file in that repository; when this document
-and the code disagree, the code is right and this document is the bug.
+Read against `stoky` at `6683ba8e` (`0.2.0-alpha.1`) on 2026-12-27: whole at
+`c6bbb235`, then every change from there to that commit. Every path below is a
+file in that repository; when this document and the code disagree, the code is
+right and this document is the bug.
 One part is ahead of that commit, and says so: the second step of a sign-in (§2).
 
 The only API is **tRPC 11 over HTTP at `/api/trpc`**, with the **superjson**
@@ -87,7 +88,7 @@ confirmation", "Stock changed; refresh before adjusting"). Never shown raw.
 
 ## 2. Authentication (as the server is today)
 
-`src/lib/auth/instance.ts`: **Better Auth 1.7.12**, email and password,
+`src/lib/auth/instance.ts`: **Better Auth 1.7.31**, email and password,
 Argon2id, with sessions as **rows in the database** read on every request. Its
 sign-up endpoint is off; accounts come from `auth.register` and
 `household.addMember`. Two-step verification (TOTP) and passkeys exist.
@@ -122,11 +123,11 @@ change while the session lives.
 `{"twoFactorRedirect":true,"twoFactorMethods":["totp"]}`, which is read before
 `set-auth-token`. What comes with it depends on the server:
 
-- **`c6bbb235`, and whatever is deployed today:** the challenge is a cookie, so a
+- **`6683ba8e`, and whatever is deployed today:** the challenge is a cookie, so a
   native client cannot go on, and the account signs in on the web only. The
   `set-auth-token` beside it belongs to a session already deleted.
-- **From `fa7e3c03`** (D156 there; on 2026-12-27 a branch, neither merged nor
-  pushed): no token, and the challenge in the header **`x-stoky-two-factor`**.
+- **From `6356ece1`** (D156 there; on 2026-12-27 the draft nogcode/stoky#63, not
+  merged): no token, and the challenge in the header **`x-stoky-two-factor`**.
   `POST /api/auth/two-factor/verify-totp` or `…/verify-backup-code` with that header
   exactly as it came, no cookie, and the body `{"code":"123456"}` answers as step 3
   above does.
@@ -233,11 +234,16 @@ What neither a type nor a capture says:
 
 - A 409 refuses to delete a product, location or store that something refers to,
   and `shopping.updateItem` when `quantityUnit` is no longer the item's.
+- A 409 from `product.create` or `product.update` is a barcode another product
+  of the household has ("That already exists").
 - `inventory.consumeStock` answers 409 "Not enough stock available" or "Batch
-  quantity needs confirmation"; `inventory.adjustStock`, which is not
-  replayable, when `expectedStock` is stale or the result would be below zero.
+  quantity needs confirmation"; with a `locationId` it takes from that place alone,
+  whatever there is elsewhere. `inventory.adjustStock`, which is not replayable,
+  answers one when `expectedStock` is stale or the result would be below zero.
 - `inventory.addStock` records its `price` only beside a `storeId`. Nothing else
   but a receipt records a price.
+- An input's unknown key is dropped in silence, not refused: a filter the server
+  no longer has answers as if it had not been asked for.
 - Both barcode scans are 429 once the lookup budget is spent.
 - `auth.register` is a 403 unless `STOKY_REGISTRATION` is `first-user` (the
   default) and no account exists.
@@ -286,12 +292,14 @@ first, and the app should aim far lower.
 OCR is `tesseract.js` **in-process**, a pool of `OCR_WORKERS` (3) with a
 two-minute limit per reading, fire-and-forget after the response. **No push, no
 webhook: poll `getStatus`** → `{id,status,progress:{total,processed}}` and
-nothing else, until `status` leaves UPLOADING/PROCESSING/PARSED. Status machine
+nothing else, until `status` leaves UPLOADING/PROCESSING/PARSED. Tickets are read
+one after another, so one may stay UPLOADING while those before it are read. Status machine
 `UPLOADING → PROCESSING → PARSED → NEEDS_REVIEW | CONFIRMED → APPLIED`, FAILED from
 the middle; a server restart fails whatever was in flight. CONFIRMED straight
 away when every line auto-matched (similarity ≥ 0.7). `getReceiptWithItems`
 returns `candidates: [{productId,name,similarity}]` for PENDING and
-AUTO_MATCHED lines, empty for the rest.
+AUTO_MATCHED lines, empty for the rest and for every line while the receipt is
+being read or once it is applied. The lines come in the ticket's order.
 
 `getReceiptWithItems` → `{id,status,storeId,store:{id,name},purchaseDate,totalAmount,createdAt,ticketQuad,printedArticles,items}`;
 `list` rows are the same header plus `_count.items`. The OCR dump is not sent.
@@ -315,7 +323,8 @@ And also from FAILED, so a receipt that would not read can be typed in:
 one framed area and writes nothing.
 
 `applyReceipt` needs CONFIRMED, writes a PURCHASE StockEntry per matched line
-(no location) and a PriceRecord per priced line when the receipt has a store.
+(no location) and a PriceRecord per priced line when the receipt has a store,
+dated by the receipt's `purchaseDate`, or now when it has none.
 
 **The image is served back by `receipt.getImage`** `{receiptId}`, as a
 `data:image/jpeg;base64,…` string, to W roles only. A KITCHEN device cannot
@@ -369,7 +378,7 @@ Where the app differs from the web:
 | Screen choice (dashboard / shopping / kitchen) | Server Action `chooseScreen` keyed on the `stoky_device` cookie | store the choice on the device |
 | Sign-out | Server Action `signOutAction` | `POST /api/auth/sign-out` |
 | Whether registration is open | decided while rendering `/register` | call `auth.register` and read the 403 |
-| Signing in with two-step verification | challenge cookie on `/login` | none; the web only, until `fa7e3c03` is merged (§2) |
+| Signing in with two-step verification | challenge cookie on `/login` | none; the web only, until nogcode/stoky#63 is merged (§2) |
 | Signing in with a passkey | challenge cookie on `/login` | none; the server publishes no associated-domains file |
 | OCR completion | — | poll `getStatus` |
 | Server version / capabilities | — | none |
@@ -390,7 +399,7 @@ and surrounding space. For a stock movement anything else must equal the
 product's `defaultUnit` or the call is a 400; a shopping item keeps it as
 written. Product barcode is unique per household. `openFoodFactsData` is the raw
 OFF payload the web rates client-side (`src/lib/rating.ts`, ported to
-`StokyCore.Rating`).
+`StokyCore.Rating`); it comes with `product.getById` and is left out of the lists.
 
 Tenancy is enforced per resolver from the session's household, never from
 input. Cross-household ids are 404.
