@@ -273,6 +273,142 @@
         }
       }
     },
+    "receipts.cameraFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido usar la cámara. Comprueba en Ajustes que Stoky tiene permiso, o elige una foto ya hecha."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera could not be used. Check in Settings that Stoky is allowed to, or choose a photo you already have."
+          }
+        }
+      }
+    },
+    "receipts.dateChoose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir fecha"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a date"
+          }
+        }
+      }
+    },
+    "receipts.dateClear": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar la fecha"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the date"
+          }
+        }
+      }
+    },
+    "receipts.photoUnreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido abrir esa foto. Elige otra o haz una nueva."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That photo could not be opened. Choose another or take a new one."
+          }
+        }
+      }
+    },
+    "receipts.preparingPhoto": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando la foto…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the photo…"
+          }
+        }
+      }
+    },
+    "receipts.uploadRefusedBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cuenta de cocina no puede subir tickets. Hazlo con otra cuenta del hogar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your kitchen account cannot upload receipts. Use another account of the household."
+          }
+        }
+      }
+    },
+    "receipts.uploadRefusedTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No puedes subir tickets"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You cannot upload receipts"
+          }
+        }
+      }
+    },
+    "receipts.uploadWait": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se han subido muchos tickets en poco tiempo. Podrás subir otro en {minutes, plural, one {# minuto} other {# minutos}}."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many receipts uploaded in a short time. You can upload another in {minutes, plural, one {# minute} other {# minutes}}."
+          }
+        }
+      }
+    },
     "scan.codeInvalid": {
       "extractionState": "manual",
       "localizations": {
