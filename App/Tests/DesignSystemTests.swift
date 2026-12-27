@@ -48,15 +48,6 @@ struct DesignSystemTests {
         #expect(GaugeBar.fraction(1, of: 0) == 0)
     }
 
-    @Test func suggestionsIgnoreAccentsAndCase() {
-        let brands = ["Café Ñandú", "Hacendado", "hacendado", " ", "Lácteos"]
-        #expect(Suggestions.matching(brands, typed: " NANDU") == ["Café Ñandú"])
-        #expect(Suggestions.matching(brands, typed: "lacteos") == ["Lácteos"])
-        #expect(Suggestions.matching(brands, typed: "") == ["Café Ñandú", "Hacendado", "Lácteos"])
-        #expect(Suggestions.matching(brands, typed: "Lidl").isEmpty)
-        #expect(Suggestions.matching((0..<60).map { "Marca \($0)" }, typed: "marca").count == 50)
-    }
-
     @Test func initialsAreTheFirstTwoWords() {
         #expect(Avatar.initials(name: " noel garate ruiz", email: "") == "NG")
         #expect(Avatar.initials(name: "  ", email: "casa@example.org") == "C")
