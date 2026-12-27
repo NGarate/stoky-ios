@@ -84,18 +84,18 @@ struct ScreenTests {
         defer { window.isHidden = true }
 
         window.overrideUserInterfaceStyle = .light
-        try await settle(phone.server)
+        // Reading the answers and drawing them comes after the last question.
+        try await settle(phone.server, quiet: .seconds(1))
         try keep(window, "\(screen.name)-light")
         window.overrideUserInterfaceStyle = .dark
         try await settle(phone.server)
         try keep(window, "\(screen.name)-dark")
-        // As tall as what it holds, to see below the fold.
         window.overrideUserInterfaceStyle = .light
         try await unroll(window, phone.server)
-        try keep(window, "\(screen.name)-whole")
+        try await keepWhole(window, "\(screen.name)-whole", phone.server)
         window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
         try await unroll(window, phone.server)
-        try keep(window, "\(screen.name)-largest")
+        try await keepWhole(window, "\(screen.name)-largest", phone.server)
 
         #expect(phone.server.unanswered == [])
     }
@@ -123,14 +123,15 @@ struct ScreenTests {
 
     /// Until nothing has been asked of the server for a while: a screen asks
     /// again for what its first answers led to.
-    private func settle(_ server: CapturedServer) async throws {
+    private func settle(_ server: CapturedServer, quiet: Duration = .milliseconds(300)) async throws {
         try await Task.sleep(for: .milliseconds(100))
         let patience = ContinuousClock.now + .seconds(10)
-        while ContinuousClock.now - server.lastAsked < .milliseconds(300), ContinuousClock.now < patience {
+        while ContinuousClock.now - server.lastAsked < quiet, ContinuousClock.now < patience {
             try await Task.sleep(for: .milliseconds(50))
         }
     }
 
+    /// The window as tall as what it holds, to see below the fold.
     private func unroll(_ window: UIWindow, _ server: CapturedServer) async throws {
         try await settle(server)
         let screen = window.windowScene!.screen.bounds.height
@@ -139,8 +140,27 @@ struct ScreenTests {
             let hidden = scrollViews(in: window).map {
                 $0.contentSize.height + $0.adjustedContentInset.top + $0.adjustedContentInset.bottom - $0.bounds.height
             }.max() ?? 0
-            window.frame.size.height = min(max(screen, window.frame.height + hidden), 5000)
+            window.frame.size.height = min(max(screen, window.frame.height + hidden), Self.tallest)
             try await settle(server)
+        }
+        for scroll in scrollViews(in: window) { scroll.contentOffset.y = -scroll.adjustedContentInset.top }
+        try await settle(server)
+    }
+
+    /// A texture is 8192 pixels at most, three to a point; past it nothing is drawn.
+    private static let tallest: CGFloat = 2700
+
+    /// What does not fit in the tallest window goes on in `name-2`, `name-3`.
+    private func keepWhole(_ window: UIWindow, _ name: String, _ server: CapturedServer) async throws {
+        try keep(window, name)
+        guard let page = scrollViews(in: window).max(by: { $0.contentSize.height < $1.contentSize.height }) else { return }
+        for part in 2...6 {
+            let insets = page.adjustedContentInset
+            let end = page.contentSize.height + insets.bottom - page.bounds.height
+            guard page.contentOffset.y < end - 1 else { return }
+            page.contentOffset.y = min(end, page.contentOffset.y + page.bounds.height - insets.top - insets.bottom)
+            try await settle(server)
+            try keep(window, "\(name)-\(part)")
         }
     }
 
@@ -150,8 +170,7 @@ struct ScreenTests {
 
     private func keep(_ window: UIWindow, _ name: String) throws {
         let format = UIGraphicsImageRendererFormat()
-        // A texture has a limit, and the tallest page would pass it at 3.
-        format.scale = window.bounds.height > 2000 ? 1 : 2
+        format.scale = 2
         var drawn = false
         let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
             drawn = window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
