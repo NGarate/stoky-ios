@@ -84,7 +84,7 @@ Arial to one typeface with the bars.
 **2.8 What decides is in a package; a view holds layout.** Pure functions and one cached
 loader in `StokyCore`, tested on Linux; an `@Observable` model only where a flow has
 steps (signing in, scanning, reviewing a receipt), gone with its screen. A model per
-screen lost as ceremony; logic in views lost because only the billed macOS job could
+screen lost as ceremony; logic in views lost because only the macOS job could
 test it.
 
 **2.9 Whole screens at a time, the same for every role.** Each has its reads and its
@@ -176,13 +176,12 @@ consume forms through the queue. And a gap on the server:
 
 ## 8. Open questions for the owner
 
-1. **Which model is the kitchen tablet?** It decides whether iOS 26 is the floor.
-2. **Does any account use two-step verification?** It cannot sign in here until the
-   server takes the challenge in a header, on the endpoints it already has.
-3. **An Apple developer account?** Without a Mac, TestFlight is the practical way onto a
-   phone, and only a phone can prove that the camera works.
-4. **Public, like `stoky`?** Hosted macOS runners are free for public repositories;
-   while this one is private each run is billed.
-5. **Bundle identifier, team, store name.** `es.accn.stoky` and "Stoky" are in use; no
-   team is set, and the name has not been checked in the App Store.
-6. **Licence.** `stoky` is ISC; this repository has no licence file.
+Answered on 2026-12-27: iOS 26 is the floor; two accounts will use two-step
+verification, so the app has to ask for the code (§7); the repository is public, like
+`stoky`; an Apple developer account does not exist yet and will be created.
+
+1. **Bundle identifier, team, store name.** `es.accn.stoky` and "Stoky" are in use; no
+   team is set until the developer account exists, and the name has not been checked in
+   the App Store. Without a Mac, TestFlight is the practical way onto a phone, and only
+   a phone can prove that the camera works.
+2. **Licence.** `stoky` is ISC; this repository is public and has no licence file.
