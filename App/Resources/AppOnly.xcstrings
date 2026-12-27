@@ -1,0 +1,244 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "permission.adminReason": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirma que eres tú para hacer este cambio."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm it is you to make this change."
+          }
+        }
+      }
+    },
+    "permission.camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoky no tiene permiso para usar la cámara. Dáselo en Ajustes o escribe el código a mano."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoky is not allowed to use the camera. Allow it in Settings, or type the code instead."
+          }
+        }
+      }
+    },
+    "permission.localNetwork": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoky no tiene permiso para buscar en tu red local. Dáselo en Ajustes para llegar al servidor de tu casa."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoky is not allowed to use your local network. Allow it in Settings to reach your home server."
+          }
+        }
+      }
+    },
+    "permission.openSettings": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "setup.address": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu servidor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server"
+          }
+        }
+      }
+    },
+    "setup.addressHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dirección donde abres Stoky en el navegador. Si está en tu red local, también vale http://192.168.x.x:3000."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The address where you open Stoky in the browser. On your local network, http://192.168.x.x:3000 works too."
+          }
+        }
+      }
+    },
+    "setup.addressPlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://stoky.midominio.es"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://stoky.mydomain.com"
+          }
+        }
+      }
+    },
+    "setup.check": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check"
+          }
+        }
+      }
+    },
+    "setup.degraded": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor responde, pero avisa de un problema."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server answers, but it reports a problem."
+          }
+        }
+      }
+    },
+    "setup.notStoky": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahí hay algo, pero no es Stoky (respuesta {status})."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something is there, but it is not Stoky (response {status})."
+          }
+        }
+      }
+    },
+    "setup.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor responde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server answers."
+          }
+        }
+      }
+    },
+    "setup.untrusted": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El certificado del servidor no es de confianza para este dispositivo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device does not trust the server's certificate."
+          }
+        }
+      }
+    },
+    "setup.untrustedHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si usas una autoridad propia, instala su certificado raíz en el dispositivo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you use your own certificate authority, install its root certificate on the device."
+          }
+        }
+      }
+    },
+    "signIn.webOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta entra con verificación en dos pasos, y la app todavía no puede pedirla. Entra en la web de tu servidor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account signs in with two-step verification, which the app cannot ask for yet. Sign in on your server's website."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

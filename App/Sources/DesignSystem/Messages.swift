@@ -1,35 +1,79 @@
 import Foundation
 
-/// Strings, by the web's dotted keys (`inventory.lowStock`).
-///
-/// `Localizable.xcstrings` is generated from the Stoky repository's
-/// `messages/*.json` by `scripts/sync-messages.ts`, which turns ICU named
-/// arguments into positional `%N$@` and records the order per key in
-/// `MessageArguments.json`. This maps a call by name back onto that order,
-/// so a screen says `Messages.text("dashboard.restockLow", ["quantity": 2,
-/// "unit": "ud", "minimum": 3])` and never learns the positions.
-enum Messages {
-    private static let argumentOrder: [String: [String]] = {
-        guard let url = Bundle.main.url(forResource: "MessageArguments", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let order = try? JSONDecoder().decode([String: [String]].self, from: data) else { return [:] }
-        return order
-    }()
+/// The app's strings, by key and with named arguments, as the web asks for
+/// them. The catalogues hold the web's ICU text as written; this reads the
+/// part of ICU that text uses, which `scripts/sync-messages.ts` enforces.
+nonisolated enum Messages {
+    typealias Arguments = [String: any CustomStringConvertible]
 
-    static func text(_ key: String) -> String {
-        String(localized: String.LocalizationValue(key))
+    /// A string of the web's, by its key in `messages/es.json`:
+    /// `Messages.text("receipts.itemCount", ["count": 3])`.
+    static func text(_ key: String, _ arguments: Arguments = [:]) -> String {
+        format(Bundle.main.localizedString(forKey: key, value: nil, table: nil), arguments)
     }
 
-    /// `count` feeds the plural variation and is passed as an integer; every
-    /// other argument is formatted as `%@`.
-    static func text(_ key: String, _ arguments: [String: any CustomStringConvertible]) -> String {
-        let format = String(localized: String.LocalizationValue(key))
-        let order = argumentOrder[key] ?? arguments.keys.sorted()
-        let values: [any CVarArg] = order.map { name in
-            if let int = arguments[name] as? Int { return int }
-            if let double = arguments[name] as? Double, double == double.rounded() { return Int(double) }
-            return arguments[name]?.description ?? ""
+    /// A string the web does not have, from `AppOnly.xcstrings`.
+    static func app(_ key: String, _ arguments: Arguments = [:]) -> String {
+        format(Bundle.main.localizedString(forKey: key, value: nil, table: "AppOnly"), arguments)
+    }
+
+    /// An argument that is missing stays visible as `{name}`; nothing traps.
+    static func format(_ message: String, _ arguments: Arguments) -> String {
+        expand(message[...], arguments, number: nil)
+    }
+
+    /// `number` is what `#` stands for: the value of the plural around this text.
+    private static func expand(_ text: Substring, _ arguments: Arguments, number: String?) -> String {
+        var output = ""
+        var rest = text
+        while let character = rest.first {
+            if character == "{", let block = takeBlock(&rest) {
+                output += value(of: block, arguments, number: number)
+            } else {
+                rest.removeFirst()
+                if character == "#", let number { output += number } else { output.append(character) }
+            }
         }
-        return String(format: format, locale: .current, arguments: values)
+        return output
+    }
+
+    /// `name`, `name, plural, one {…} other {…}` or `name, select, a {…} other {…}`.
+    private static func value(of block: Substring, _ arguments: Arguments, number: String?) -> String {
+        let parts = block.split(separator: ",", maxSplits: 2)
+        let name = parts.first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        let value = arguments[name]?.description
+        guard parts.count == 3 else { return value ?? "{\(block)}" }
+
+        var forms: [String: Substring] = [:]
+        var rest = parts[2]
+        while let brace = rest.firstIndex(of: "{") {
+            let selector = rest[..<brace].trimmingCharacters(in: .whitespaces)
+            rest = rest[brace...]
+            guard let form = takeBlock(&rest) else { break }
+            forms[selector] = form
+        }
+
+        let isPlural = parts[1].trimmingCharacters(in: .whitespaces) == "plural"
+        let count = isPlural ? value.flatMap { Decimal(string: $0) } : nil
+        // Spanish and English agree: `one` is exactly 1.
+        let form = count.flatMap { forms["=\($0)"] ?? ($0 == 1 ? forms["one"] : nil) }
+            ?? value.flatMap { forms[$0] }
+            ?? forms["other"]
+        return expand(form ?? "", arguments, number: count?.formatted() ?? number)
+    }
+
+    /// Takes a balanced `{…}` off the front of `text` and returns its inside.
+    private static func takeBlock(_ text: inout Substring) -> Substring? {
+        var depth = 0
+        for index in text.indices {
+            if text[index] == "{" { depth += 1 }
+            if text[index] == "}" { depth -= 1 }
+            if depth == 0 {
+                let inside = text[text.index(after: text.startIndex)..<index]
+                text = text[text.index(after: index)...]
+                return inside
+            }
+        }
+        return nil
     }
 }
