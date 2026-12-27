@@ -1,25 +1,18 @@
 # XcodeGen project definition. `xcodegen generate` writes Stoky.xcodeproj,
 # which is not committed: the diff of this file is the diff of the project.
+# Build settings live in Config/Stoky.xcconfig.
 name: Stoky
 options:
+  minimumXcodeGenVersion: 2.49.0
   bundleIdPrefix: es.accn
-  deploymentTarget:
-    iOS: "18.0"
-  xcodeVersion: "26.0"
+  xcodeVersion: "27.2"
+  projectFormat: xcode27_0
   developmentLanguage: es
-  generateEmptyDirectories: true
+  useBaseInternationalization: false
 
-configs:
-  Debug: debug
-  Release: release
-
-settings:
-  base:
-    SWIFT_VERSION: "6.0"
-    SWIFT_STRICT_CONCURRENCY: complete
-    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
-    ENABLE_USER_SCRIPT_SANDBOXING: YES
-    CODE_SIGN_STYLE: Automatic
+configFiles:
+  Debug: Config/Stoky.xcconfig
+  Release: Config/Stoky.xcconfig
 
 packages:
   StokyAPI:
@@ -32,22 +25,19 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: App/Sources
-      - path: App/Resources
-        type: folder
-        buildPhase: resources
+      - App/Sources
+      - App/Resources
     dependencies:
       - package: StokyAPI
       - package: StokyCore
-    configFiles:
-      Debug: Config/Debug.xcconfig
-      Release: Config/Release.xcconfig
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: es.accn.stoky
     info:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Stoky
-        CFBundleDevelopmentRegion: es
-        CFBundleLocalizations: [es, en]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad:
@@ -60,26 +50,24 @@ targets:
         # certificate must be one the OS trusts. See docs/PLAN.md §2.5.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        # Translated in App/Resources/InfoPlist.xcstrings.
         NSLocalNetworkUsageDescription: "Stoky se conecta al servidor de tu casa cuando está en la misma red."
         NSCameraUsageDescription: "La cámara lee códigos de barras y fotografía los tickets de compra."
         NSPhotoLibraryUsageDescription: "Para elegir una foto de un ticket ya hecha."
-        BGTaskSchedulerPermittedIdentifiers:
-          - es.accn.stoky.refresh
-        UIBackgroundModes: [fetch]
+        NSFaceIDUsageDescription: "Para confirmar que eres tú antes de cambiar a las personas del hogar o exportar sus datos."
         ITSAppUsesNonExemptEncryption: false
-    entitlements:
-      path: App/Stoky.entitlements
-      properties:
-        keychain-access-groups:
-          - $(AppIdentifierPrefix)es.accn.stoky
     scheme:
       testTargets:
         - StokyTests
-      gatherCoverageData: true
+      # The smoke test reads Spanish; a simulator is in English.
+      language: es
+      region: ES
 
   StokyTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [App/Tests]
+    sources: App/Tests
     dependencies:
       - target: Stoky
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
