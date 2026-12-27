@@ -10,6 +10,8 @@ browser, a signed **bearer token** in a native client. There is no REST or
 OpenAPI layer and no CORS configuration. Three web features exist only as
 Next.js Server Actions, which a native client cannot call (see §7).
 
+The procedures themselves are not listed here (see §4).
+
 ---
 
 ## 1. Wire format
@@ -22,8 +24,8 @@ POST**, no exceptions. Every answer is `Cache-Control: no-store`.
 | Call | Request |
 |---|---|
 | Query | `GET /api/trpc/<router>.<proc>?input=<urlencoded {"json":…,"meta":…}>` — omit `input` when the procedure takes none |
-| Mutation | `POST /api/trpc/<router>.<proc>` body `{"json":{…},"meta":{"values":{"<key>":["Date"]}}}` |
-| Mutation without input | body `{"json":null,"meta":{"values":["undefined"]}}` (or `{}`). Only `shopping.generateFromLowStock`, whose schema is `z.void()`: `{"json":{}}` and a bare `{"json":null}` are 400 |
+| Mutation | `POST /api/trpc/<router>.<proc>` body `{"json":{…},"meta":{"v":1,"values":{"<key>":["Date"]}}}`; no `meta` when nothing is tagged |
+| Mutation without input | body `{"json":null,"meta":{"v":1,"values":["undefined"]}}` (or `{}`). Only `shopping.generateFromLowStock`, whose schema is `z.void()`: `{"json":{}}` and a bare `{"json":null}` are 400 |
 | Success | `200 {"result":{"data":{"json":<value>,"meta":{…}}}}` |
 | Error | `<httpStatus> {"error":{"json":{"message":"…","code":-32xxx,"data":{"code":"UNAUTHORIZED","httpStatus":401,"path":"auth.me"}}}}` |
 
@@ -54,8 +56,12 @@ when a POST is not `application/json`, 413 when the body exceeds 15 MiB
   `purchaseDate` of `receipt.updateDetails`. Sending a date **without** the tag
   is a 400. `auth.session.expires` and `auth.confirmPassword.expiresAt` are
   plain ISO strings.
-- `undefined` where a resolver returned no value (`nextCursor` on the last page
-  of `product.list` and `getStockHistory`).
+- `undefined` where a resolver returned no value: `nextCursor` on the last page
+  of `product.list` and `getStockHistory`, and `stockEntry` and `priceRecord` of
+  a line of `receipt.getAppliedSummary` that wrote none.
+
+A tag says how to read a value and never whether the call succeeded: a 2xx with a
+`result` was applied, whatever is inside it.
 
 **Error codes the app acts on**
 
@@ -89,7 +95,8 @@ sign-up endpoint is off; accounts come from `auth.register` and
 writes this contract for this app; `src/__tests__/integration/bearer.test.ts`
 there holds it.
 
-1. **Keep no cookies** (`httpShouldSetCookies = false`). The token is handed
+1. **Keep no cookies**: no cookie storage in the session, and
+   `httpShouldHandleCookies = false` on each request. The token is handed
    only to a request that carried none, and a request with a cookie and no
    trusted `Origin` is refused with 403. Mind that a call with neither cookie
    nor bearer outside `/api/auth/` (`/api/health`, `auth.register`) is answered
@@ -98,11 +105,13 @@ there holds it.
    `{"email","password","rememberMe":true}`. No `Origin` needed. `rememberMe`
    must be the literal `true`; anything else is a fifteen-minute browser session.
 3. Read the **`set-auth-token` response header**: `<token>.<signature>`,
-   possibly percent-encoded. It is never in the body. Keep it in the Keychain.
+   possibly percent-encoded, and kept and sent back exactly as it came. It is
+   never in the body, which has the `user`. A 200 without it is not a sign-in.
 4. Send `Authorization: Bearer <that value>` on every request, tRPC and
    `/api/auth/*` alike. An unsigned or badly signed token reads as no session.
 5. Sign out with `POST /api/auth/sign-out`, the header, `Content-Type:
-   application/json`, body `{}`. That deletes the row.
+   application/json`, body `{}`. That deletes the row and answers 200
+   `{"success":true}`.
 
 A 401 from tRPC, or `null` from `GET /api/auth/get-session`, means the session
 has ended. There is no refresh token and nothing to refresh: the token does not
@@ -110,7 +119,8 @@ change while the session lives.
 
 **Two-step verification is not supported on native clients** (deferred by the
 owner, 2026-10-15). Such an account gets `twoFactorRedirect` in the body and
-no token, because the challenge is a cookie. It signs in on the web only.
+no token, still with a 200, because the challenge is a cookie. It signs in on
+the web only.
 
 **Lifetimes** (`src/lib/auth/session-policy.ts`)
 
@@ -127,8 +137,9 @@ change or reset, removal of the member. Rotating `STOKY_SECRET` ends every
 native session. `auth.changePassword` over bearer ends the caller's own session
 too, so the app signs in again with the new password.
 
-**Refusals of sign-in**, JSON `{code,message}`: 401 `INVALID_EMAIL_OR_PASSWORD`,
-429 `RATE_LIMITED` (address) or `ACCOUNT_RATE_LIMITED` (account) with
+**Refusals of sign-in**, JSON `{code,message}`, read by `code`: 401
+`INVALID_EMAIL_OR_PASSWORD` (`INVALID_EMAIL` and `PASSWORD_TOO_LONG` mean the same
+to a person), 429 `RATE_LIMITED` (address) or `ACCOUNT_RATE_LIMITED` (account) with
 `Retry-After`, 503 `AUTH_UNAVAILABLE`, 400 `INVALID_REQUEST`, 403
 `INVALID_ORIGIN` / `MISSING_OR_NULL_ORIGIN` (only beside a cookie). Auth bodies
 are capped at 64 KiB. Any `/api/auth` path outside the 17 allowed in
@@ -142,7 +153,8 @@ cookie or token.
 
 **Device names.** `auth.listSessions` names a session from the `User-Agent` sent
 at sign-in (`src/lib/auth/device-label.ts`): `Stoky/` reads as "Stoky", and
-`iPhone` or `iPad` gives the system. `Stoky-iOS` matches neither.
+`iPhone` or `iPad` gives the system; anything else is an unknown device. The app
+sends `Stoky/<v> (iPhone; iOS <v>)`.
 
 **Rate limits** (`src/lib/rate-limit.ts`, Valkey, fixed window, fail closed,
 defaults an operator can change by environment variable)
@@ -184,93 +196,33 @@ W: `receipt.getImage`.
 
 ## 4. Procedures
 
-73 of them. Schemas live in `src/lib/validations/`. Q = query, M = mutation.
-Tier in brackets.
+The router is not copied here. Three living versions say more and cannot rot
+unseen:
 
-**auth** — `register` M [public] `{email,name,password,householdName}`, all
-required → `{success,user:{id,email,name}}`; the caller becomes OWNER of the
-installation's one household and still has to sign in. Refused with 403 unless
-`STOKY_REGISTRATION` is `first-user` (the default) and no account exists ·
-`me` Q [Pr] → `{id,email,name,locale,snackbarDuration,role,household,twoFactorEnabled,passkeyOrigin}` ·
-`session` Q [public] → `{expires,kind: idle|cap}`|null ·
-`setSnackbarDuration` M [Pr] `default|long|forever` ·
-`listSessions` Q [Pr] → `[{id,device:{browser,os},screen,signedInAt,lastUsedAt,expiresAt,remembered,current}]` ·
-`endSessions` M [Pr] `{currentPassword,scope: one|others|all,sessionId?}` (`sessionId` with `one`) → `{ended,includedCurrent}` ·
-`changePassword` M [Pr] `{currentPassword,newPassword}` → `{success}` ·
-`confirmPassword` M [Pr] `{currentPassword}` → `{expiresAt}` (five minutes, for one passkey change).
+- `Packages/StokyAPI/Sources/StokyAPI/Procedures.swift`: every procedure the app
+  can call, with its tier, and its inputs and rows under `Router/`;
+- `contracts/`: what the server answered, and under `contracts/requests/` what it
+  was sent, at the commit in `contracts/COMMIT`;
+- `src/server/trpc/router.ts` in `stoky`, the truth.
 
-A **new** password is 12–128 characters, not a common one, and does not contain
-the person's name or the local part of their address.
+`bun scripts/capture-contracts.ts` captures again from the sibling checkout, and
+`--check` only compares. It covers every procedure but `receipt.upload`,
+`receipt.reframe` and `receipt.readRegion`, which need OCR.
 
-**household** — `current` Q [Pr] → `{household:{id,name,tabName,appName}|null, role}` ·
-`update` M [A] `{name,tabName?,appName?}` · `members` Q [A] → `[{id,name,email,role,twoFactorEnabled}]` ·
-`addMember` M [A] `{name,email,password,role: MEMBER|KITCHEN}` (409 on
-duplicate) · `updateRole` M [A] `{userId,role}` · `removeMember` M [A]
-`{userId}` (**deletes the account**; never your own) · `memberSessions` Q [A]
-`{userId}` · `endMemberSessions` M [A] `{userId,sessionId?}` ·
-`endHouseholdSessions` M [A, OWNER only] `{currentPassword}` ·
-`resetMemberPassword` M [A] `{userId,newPassword}` · `removeMemberTwoFactor` M [A]
-`{userId,currentPassword}`. There is no way to create or join a second
-household, and there are no invitations.
+What neither a type nor a capture says:
 
-**product** — `list` Q [H] `{cursor?,limit≤100=20,search?}` → `{products:[…+totalStock+_count], nextCursor}`
-(by name; `search` is part of the name or an exact barcode; cursor = id of the
-next page's first row) · `getById` Q [H] (with stock entries, the last 5
-prices and `totalStock`) · `getByBarcode` Q [H] `barcode /^\d{6,14}$/` →
-product+totalStock|null · `suggestions` Q [H] → `{brands,categories,units}` ·
-`create` M [W] `{name,barcode?,brand?,category?,defaultUnit="unit",minStock?}`
-(dozens stored as "unidad") · `update` M [W] (`null` clears `barcode`, `brand`,
-`category`, `minStock`; changing `defaultUnit` converts stock, prices and list
-rows, or is a 400) · `delete` M [A] (409 if referenced) · `scanBarcode` M [W]
-→ `{product+totalStock|null, source: local|open_food_facts|not_found}` (creates
-from OFF) · `resolveScan` M [W] barcode + replayable →
-`{product, source: local|open_food_facts}`, no `totalStock`; **404 "Barcode not
-found"** when OFF has nothing. Both scans are 429 when the lookup budget is
-spent.
-
-**location** — `list` Q [H] (with parent, children, `_count`) · `getTree` Q [H]
-(nested `children`) · `create`/`update`/`delete` M [A] (409 with children or stock).
-
-**inventory** — `getStockOverview` Q [H] `{locationId?,category?,search?,lowStock?,needsRestock?,sort name|stock,direction,page 1–10000,limit≤100}`
-**offset paging** → `{products:[{id,name,category,defaultUnit,minStock,totalStock,onListQuantity,isLowStock}],total,page,pageCount}` ·
-`addStock` M [W] `{productId,quantity>0,unit,expirationDate?,locationId?,note?,price?,storeId?}`+replayable → StockEntry;
-`price` is the total paid and is recorded only beside a `storeId` ·
-`consumeStock` M [**H**] `{…,batchId?,consumeFromLocationId?}`+replayable → **array of StockEntry**, one per
-batch drawn from, soonest to expire first; 409 "Not enough stock available" / "Batch quantity needs confirmation" ·
-`adjustStock` M [W] `{productId,quantity≠0 signed,unit,reason,expectedStock?}` → **array of StockEntry**; 409 when `expectedStock` is stale or the result would be below zero; **not replayable** ·
-`getStockHistory` Q [H] `{productId,cursor?,limit}` → `{entries,nextCursor}` ·
-`getExpiringItems` Q [H] `{days=7,locationId?}` → batches with `quantity` = what is left of it, `product`, `location`, `daysUntilExpiry`, `isExpiringSoon` (≤ 3 days); whole calendar days, today being Europe/Madrid's ·
-`getExpiredItems` Q [H] `{locationId?}` → the same with `daysExpired`. Its input object is **required**: send `{}`.
-
-**receipt** — see §5. `upload` M [W] · `reframe` M [W] · `getStatus` Q [H] ·
-`getImage` Q [**W**] · `getReceiptWithItems` Q [H] · `confirmItem` M [W] ·
-`updateItem` M [W] · `removeItem` M [W] · `readRegion` M [W] · `addItem` M [W] ·
-`updateDetails` M [W] · `confirmAll` M [W] (≤ 500 items) · `applyReceipt` M [W] ·
-`getAppliedSummary` Q [H] · `list` Q [H] `{status?,limit,cursor?}` →
-`{items,nextCursor|null}` (cursor = last id, `skip: 1`).
-
-**store** — `list` Q [H] `{search?,limit≤100=20}` no cursor · `create`/`update`/`delete` M [A]
-(409 with prices or receipts).
-
-**price** — `getHistory` Q [H] `{productId,storeId?,days=90}` ·
-`getLatestPrices` Q [H] `{productId}` (one per store) · `getProductPrices` Q [H]
-`{search?,limit=50}` (products with their latest price). Rows carry `store` and
-`unitPrice`, restated in the product's unit; one that cannot be converted is
-left out. Nothing records a price on its own: `addStock` and receipts do.
-
-**shopping** — `list` Q [H] `{includeCompleted=false}` (empty lists included) ·
-`getById` Q [H] (items also carry `store`) · `create` M [**H**] ·
-`delete` M [W] · `addItem` M [**H**] `{shoppingListId,productId,quantity=1,unit?,storeId?}`+replayable ·
-`updateItem` M [W] `{id,isChecked?,quantity?,quantityUnit?,storeId?}`+replayable —
-**`quantityUnit` is required whenever `quantity` is sent**, and is `null` for an
-item without a unit; 409 when it no longer matches; `storeId: null` clears the
-store · `removeItem` M [W] `{id}`+replayable → `{success}` ·
-`generateFromLowStock` M [W], no input · `getBuyList` Q [H] → flat rows
-`{id,name,quantity,unit,isChecked,productId,listId,listName,stock,minStock}` ·
-`getAutoList` Q [H] → list|null.
-
-**data** — `exportHousehold` Q [A] full JSON export (`formatVersion: 1`, images
-by path only). There is no import.
+- A 409 refuses to delete a product, location or store that something refers to,
+  and `shopping.updateItem` when `quantityUnit` is no longer the item's.
+- `inventory.consumeStock` answers 409 "Not enough stock available" or "Batch
+  quantity needs confirmation"; `inventory.adjustStock`, which is not
+  replayable, when `expectedStock` is stale or the result would be below zero.
+- `inventory.addStock` records its `price` only beside a `storeId`. Nothing else
+  but a receipt records a price.
+- Both barcode scans are 429 once the lookup budget is spent.
+- `auth.register` is a 403 unless `STOKY_REGISTRATION` is `first-user` (the
+  default) and no account exists.
+- A **new** password is 12–128 characters, not a common one, and does not contain
+  the person's name or the local part of their address.
 
 Bounds (`validations/bounds.ts`, `amounts.ts`): page size ≤ 100, quantity and
 price > 0 and ≤ 1 000 000 (`minStock` may be 0), quantities rounded to 3 decimals and money to 2,
@@ -349,27 +301,27 @@ one framed area and writes nothing.
 `data:image/jpeg;base64,…` string, to W roles only. A KITCHEN device cannot
 read it.
 
-## 6. Offline semantics the app mirrors
+## 6. Offline semantics
 
-`src/lib/offline/*` and `docs/DECISIONS.md` OFFLINE, CLIENT-STATE. Ported to
+`src/lib/offline/*` and `docs/DECISIONS.md` OFFLINE, CLIENT-STATE, ported to
 `StokyCore/Offline`:
 
-- Queueable paths: exactly the six replayable mutations. `MAX_PENDING` 200.
-- Op = `{id (= idempotency key, UUID v4), path, input (no envelope), householdId, label, createdAt, attempts, hold}`.
-  Entity ids are **always server cuids**; an offline add is projected with
-  the op id as a temporary id until the drain returns the real one. An op
-  composed before the household was known is stamped with the first one learnt.
-- Drain: strictly in order, one at a time, persisted before every send, stops
-  at a held head (undo window: cancel, never compensate), stops on 401 keeping
-  everything, invalidates reads once per drain that sent something. 15 s per
-  request.
-- Classify (`classify.ts`): no tRPC status → transient (not a strike), and that
-  includes a plain-text or HTML answer; 401 → auth; 429 or 404 on `resolveScan`
-  → review; ≥ 500, 408, 425, 429 → transient; 409 on `consumeStock` → reconcile;
-  else permanent. `MAX_ATTEMPTS` 8 server responses.
+- Queueable paths: exactly the six replayable mutations. At most 200 pending;
+  the newest is refused, never the oldest dropped.
+- Op = its id (the idempotency key, a UUID v4), path, input without the replay
+  envelope, household, label, creation time, attempts and hold. Entity ids are
+  **always server cuids**; an offline add is projected with the op id as a
+  temporary id until the drain returns the real one. An op composed before the
+  household was known is stamped with the first one learnt.
+- Drain: strictly in order, one at a time, stops at a held head (undo window:
+  cancel, never compensate), stops on 401 keeping everything, invalidates reads
+  once per drain that sent something. 15 s per request.
+- Classify (`classify.ts`): a `result` → applied; no tRPC envelope at any status
+  → no answer, not a strike; 401 → auth; 429 or 404 on `resolveScan` → review;
+  ≥ 500, 408, 425, 429 → transient, a strike; 409 on `consumeStock` → reconcile;
+  else permanent. Eight strikes exhaust an op.
 - Backoff: full jitter, `random × min(30 s, 2^n s)`, where `n` is the op's
-  attempts plus the unanswered sends in a row. The web does not read
-  `Retry-After`.
+  attempts plus the unanswered sends in a row.
 - Retry puts a failed op back **in the order it was made**, same id. A
   `shopping.updateItem` that lands drops an older failed one for the same item
   whose fields it all covers.
@@ -377,14 +329,23 @@ read it.
   consume becomes a person's `adjustStock` with `expectedStock`. KITCHEN
   cannot reconcile. An unknown barcode scanned offline opens a prefilled
   create form.
-- Reads the web persists for 24 h (`persist.ts`): `shopping.getBuyList|getById|list`,
+- Reads kept on the device for 24 h (`persist.ts`): `shopping.getBuyList|getById|list`,
   `inventory.getStockOverview|getExpiringItems|getExpiredItems`, `product.list`.
+
+Where the app differs from the web:
+
+- The app saves the time of an op's first send before making it; the web keeps
+  no such time. An op first sent more than 80 days ago is not sent again until a
+  person has said that it was not saved.
+- The app waits out a `Retry-After`, which the web does not read.
+- Nothing is sent while the household is unknown.
+- After eight answers in a row that are not Stoky's, the banner says so.
 
 ## 7. What a native client cannot reach today
 
 | Feature | Web path | Native alternative |
 |---|---|---|
-| Locale preference | Server Action `setLocalePreference` | none; `auth.me.locale` is readable. The app uses the device locale |
+| Locale preference | Server Action `setLocalePreference` | none; `auth.me.locale` is readable. The app uses iOS's per-app language |
 | Screen choice (dashboard / shopping / kitchen) | Server Action `chooseScreen` keyed on the `stoky_device` cookie | store the choice on the device |
 | Sign-out | Server Action `signOutAction` | `POST /api/auth/sign-out` |
 | Whether registration is open | decided while rendering `/register` | call `auth.register` and read the 403 |
