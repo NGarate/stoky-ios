@@ -1,0 +1,15 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "household": {
+          "appName": null,
+          "id": "cfixture00000000000000001",
+          "name": "Casa Contratos",
+          "tabName": null
+        },
+        "role": "OWNER"
+      }
+    }
+  }
+}

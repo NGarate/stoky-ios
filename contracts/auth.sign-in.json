@@ -1,0 +1,25 @@
+{
+  "body": {
+    "redirect": false,
+    "user": {
+      "createdAt": "2026-12-27T00:29:23.967Z",
+      "email": "olivia@example.com",
+      "emailVerified": false,
+      "householdId": "cfixture00000000000000001",
+      "id": "cfixture00000000000000002",
+      "image": null,
+      "name": "Olivia",
+      "role": "OWNER",
+      "twoFactorEnabled": false,
+      "updatedAt": "2026-12-27T00:29:23.967Z"
+    }
+  },
+  "headers": {
+    "access-control-expose-headers": "<redacted>",
+    "cache-control": "<redacted>",
+    "content-type": "<redacted>",
+    "set-auth-token": "<redacted>",
+    "set-cookie": "<redacted>"
+  },
+  "status": 200
+}

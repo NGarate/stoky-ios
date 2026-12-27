@@ -1,0 +1,91 @@
+{
+  "result": {
+    "data": {
+      "json": [
+        {
+          "currency": "EUR",
+          "id": "cfixture00000000000000009",
+          "price": "1.2",
+          "productId": "cfixture00000000000000007",
+          "quantity": "1",
+          "receiptId": null,
+          "recordedAt": "2026-02-03T10:00:00.000Z",
+          "store": {
+            "address": null,
+            "householdId": "cfixture00000000000000001",
+            "id": "cfixture00000000000000010",
+            "name": "Frutería"
+          },
+          "storeId": "cfixture00000000000000010",
+          "unit": "l",
+          "unitPrice": "1.2"
+        },
+        {
+          "currency": "EUR",
+          "id": "cfixture00000000000000011",
+          "price": "1.95",
+          "productId": "cfixture00000000000000007",
+          "quantity": "2",
+          "receiptId": null,
+          "recordedAt": "2026-02-01T10:00:00.000Z",
+          "store": {
+            "address": "Calle Mayor 1",
+            "householdId": "cfixture00000000000000001",
+            "id": "cfixture00000000000000012",
+            "name": "Mercadona"
+          },
+          "storeId": "cfixture00000000000000012",
+          "unit": "l",
+          "unitPrice": "0.975"
+        }
+      ],
+      "meta": {
+        "v": 1,
+        "values": {
+          "0.price": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "0.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "0.recordedAt": [
+            "Date"
+          ],
+          "0.unitPrice": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "1.price": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "1.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "1.recordedAt": [
+            "Date"
+          ],
+          "1.unitPrice": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

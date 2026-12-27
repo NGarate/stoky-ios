@@ -1,0 +1,96 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "page": 1,
+        "pageCount": 1,
+        "products": [
+          {
+            "category": null,
+            "defaultUnit": "unit",
+            "id": "cfixture00000000000000006",
+            "isLowStock": false,
+            "minStock": null,
+            "name": "Garbanzos",
+            "onListQuantity": "1",
+            "totalStock": "4"
+          },
+          {
+            "category": "Lácteos",
+            "defaultUnit": "l",
+            "id": "cfixture00000000000000007",
+            "isLowStock": false,
+            "minStock": "2.5",
+            "name": "Leche entera",
+            "onListQuantity": "0",
+            "totalStock": "3.5"
+          },
+          {
+            "category": "Verdura",
+            "defaultUnit": "kg",
+            "id": "cfixture00000000000000008",
+            "isLowStock": true,
+            "minStock": "1",
+            "name": "Tomate",
+            "onListQuantity": "1.5",
+            "totalStock": "0"
+          }
+        ],
+        "total": 3
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "products.0.onListQuantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "products.0.totalStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "products.1.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "products.1.onListQuantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "products.1.totalStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "products.2.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "products.2.onListQuantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "products.2.totalStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "error": {
+    "json": {
+      "code": -32003,
+      "data": {
+        "code": "FORBIDDEN",
+        "httpStatus": 403,
+        "path": "inventory.addStock"
+      },
+      "message": "A KITCHEN account may not change household data"
+    }
+  }
+}

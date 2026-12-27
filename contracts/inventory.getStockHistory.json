@@ -1,0 +1,156 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "entries": [
+          {
+            "batchId": null,
+            "createdAt": "2026-02-04T10:00:00.000Z",
+            "createdBy": "cfixture00000000000000002",
+            "expirationDate": "2026-12-24T00:29:24.022Z",
+            "id": "cfixture00000000000000013",
+            "location": {
+              "householdId": "cfixture00000000000000001",
+              "id": "cfixture00000000000000014",
+              "name": "Nevera",
+              "parentId": "cfixture00000000000000015"
+            },
+            "locationId": "cfixture00000000000000014",
+            "note": "Recuento",
+            "operationType": "ADJUST",
+            "productId": "cfixture00000000000000007",
+            "quantity": "1",
+            "receiptItemId": null,
+            "remaining": "1",
+            "unit": "l"
+          },
+          {
+            "batchId": null,
+            "createdAt": "2026-02-03T10:00:00.000Z",
+            "createdBy": "cfixture00000000000000002",
+            "expirationDate": "2027-01-02T00:29:24.019Z",
+            "id": "cfixture00000000000000016",
+            "location": null,
+            "locationId": null,
+            "note": null,
+            "operationType": "PURCHASE",
+            "productId": "cfixture00000000000000007",
+            "quantity": "1",
+            "receiptItemId": null,
+            "remaining": "1",
+            "unit": "l"
+          },
+          {
+            "batchId": "cfixture00000000000000017",
+            "createdAt": "2026-02-02T10:00:00.000Z",
+            "createdBy": "cfixture00000000000000002",
+            "expirationDate": null,
+            "id": "cfixture00000000000000018",
+            "location": null,
+            "locationId": null,
+            "note": "Desayuno",
+            "operationType": "CONSUME",
+            "productId": "cfixture00000000000000007",
+            "quantity": "-0.5",
+            "receiptItemId": null,
+            "remaining": null,
+            "unit": "l"
+          },
+          {
+            "batchId": null,
+            "createdAt": "2026-02-01T10:00:00.000Z",
+            "createdBy": "cfixture00000000000000002",
+            "expirationDate": "2026-12-29T00:29:24.011Z",
+            "id": "cfixture00000000000000017",
+            "location": {
+              "householdId": "cfixture00000000000000001",
+              "id": "cfixture00000000000000014",
+              "name": "Nevera",
+              "parentId": "cfixture00000000000000015"
+            },
+            "locationId": "cfixture00000000000000014",
+            "note": null,
+            "operationType": "PURCHASE",
+            "productId": "cfixture00000000000000007",
+            "quantity": "2",
+            "receiptItemId": null,
+            "remaining": "1.5",
+            "unit": "l"
+          }
+        ],
+        "nextCursor": null
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "entries.0.createdAt": [
+            "Date"
+          ],
+          "entries.0.expirationDate": [
+            "Date"
+          ],
+          "entries.0.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "entries.0.remaining": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "entries.1.createdAt": [
+            "Date"
+          ],
+          "entries.1.expirationDate": [
+            "Date"
+          ],
+          "entries.1.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "entries.1.remaining": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "entries.2.createdAt": [
+            "Date"
+          ],
+          "entries.2.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "entries.3.createdAt": [
+            "Date"
+          ],
+          "entries.3.expirationDate": [
+            "Date"
+          ],
+          "entries.3.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "entries.3.remaining": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "nextCursor": [
+            "undefined"
+          ]
+        }
+      }
+    }
+  }
+}

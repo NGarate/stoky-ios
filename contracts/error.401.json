@@ -1,0 +1,13 @@
+{
+  "error": {
+    "json": {
+      "code": -32001,
+      "data": {
+        "code": "UNAUTHORIZED",
+        "httpStatus": 401,
+        "path": "auth.me"
+      },
+      "message": "Not signed in"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "result": {
+    "data": {
+      "json": [
+        {
+          "email": "olivia@example.com",
+          "id": "cfixture00000000000000002",
+          "name": "Olivia",
+          "role": "OWNER",
+          "twoFactorEnabled": false
+        },
+        {
+          "email": "cocina@example.com",
+          "id": "cfixture00000000000000004",
+          "name": "Cocina",
+          "role": "KITCHEN",
+          "twoFactorEnabled": false
+        }
+      ]
+    }
+  }
+}

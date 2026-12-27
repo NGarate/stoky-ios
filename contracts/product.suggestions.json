@@ -1,0 +1,20 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "brands": [
+          "Hacendado"
+        ],
+        "categories": [
+          "Lácteos",
+          "Verdura"
+        ],
+        "units": [
+          "kg",
+          "l",
+          "unit"
+        ]
+      }
+    }
+  }
+}

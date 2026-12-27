@@ -1,0 +1,14 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "id": "cfixture00000000000000022",
+        "progress": {
+          "processed": 3,
+          "total": 4
+        },
+        "status": "NEEDS_REVIEW"
+      }
+    }
+  }
+}

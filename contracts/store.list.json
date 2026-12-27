@@ -1,0 +1,20 @@
+{
+  "result": {
+    "data": {
+      "json": [
+        {
+          "address": null,
+          "householdId": "cfixture00000000000000001",
+          "id": "cfixture00000000000000010",
+          "name": "Frutería"
+        },
+        {
+          "address": "Calle Mayor 1",
+          "householdId": "cfixture00000000000000001",
+          "id": "cfixture00000000000000012",
+          "name": "Mercadona"
+        }
+      ]
+    }
+  }
+}

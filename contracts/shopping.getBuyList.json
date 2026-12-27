@@ -1,0 +1,132 @@
+{
+  "result": {
+    "data": {
+      "json": [
+        {
+          "id": "cfixture00000000000000034",
+          "isChecked": false,
+          "listId": "cfixture00000000000000033",
+          "listName": "Compra semanal",
+          "minStock": "1",
+          "name": "Tomate",
+          "productId": "cfixture00000000000000008",
+          "quantity": "1.5",
+          "stock": "0",
+          "unit": "kg"
+        },
+        {
+          "id": "cfixture00000000000000035",
+          "isChecked": false,
+          "listId": "cfixture00000000000000033",
+          "listName": "Compra semanal",
+          "minStock": null,
+          "name": "Garbanzos",
+          "productId": "cfixture00000000000000006",
+          "quantity": "1",
+          "stock": "4",
+          "unit": "unit"
+        },
+        {
+          "id": "cfixture00000000000000031",
+          "isChecked": false,
+          "listId": "cfixture00000000000000030",
+          "listName": "Lista automática - Stock bajo",
+          "minStock": "1",
+          "name": "Tomate",
+          "productId": "cfixture00000000000000008",
+          "quantity": "1.5",
+          "stock": "0",
+          "unit": "kg"
+        },
+        {
+          "id": "cfixture00000000000000036",
+          "isChecked": true,
+          "listId": "cfixture00000000000000033",
+          "listName": "Compra semanal",
+          "minStock": "2.5",
+          "name": "Leche entera",
+          "productId": "cfixture00000000000000007",
+          "quantity": "2",
+          "stock": "3.5",
+          "unit": "l"
+        }
+      ],
+      "meta": {
+        "referentialEqualities": {
+          "0.stock": [
+            "2.stock"
+          ]
+        },
+        "v": 1,
+        "values": {
+          "0.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "0.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "0.stock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "1.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "1.stock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "2.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "2.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "2.stock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "3.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "3.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "3.stock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "error": {
+    "json": {
+      "code": -32009,
+      "data": {
+        "code": "CONFLICT",
+        "httpStatus": 409,
+        "path": "inventory.consumeStock"
+      },
+      "message": "Not enough stock available"
+    }
+  }
+}

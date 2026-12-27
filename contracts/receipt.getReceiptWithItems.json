@@ -1,0 +1,200 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "createdAt": "2026-04-01T10:00:00.000Z",
+        "id": "cfixture00000000000000022",
+        "items": [
+          {
+            "candidates": [
+              {
+                "name": "Leche entera",
+                "productId": "cfixture00000000000000007",
+                "similarity": 0.69
+              }
+            ],
+            "id": "cfixture00000000000000023",
+            "matchConfidence": null,
+            "matchStatus": "PENDING",
+            "matchedProduct": null,
+            "matchedProductId": null,
+            "parsedName": "Leche ent",
+            "parsedPrice": "1.95",
+            "parsedQuantity": "2",
+            "rawText": "LECHE ENT 1,95",
+            "receiptId": "cfixture00000000000000022"
+          },
+          {
+            "candidates": [
+              {
+                "name": "Garbanzos",
+                "productId": "cfixture00000000000000006",
+                "similarity": 1
+              }
+            ],
+            "id": "cfixture00000000000000024",
+            "matchConfidence": 0.98,
+            "matchStatus": "AUTO_MATCHED",
+            "matchedProduct": {
+              "barcode": null,
+              "brand": null,
+              "category": null,
+              "createdAt": "2026-01-02T10:00:00.000Z",
+              "defaultUnit": "unit",
+              "householdId": "cfixture00000000000000001",
+              "id": "cfixture00000000000000006",
+              "imageUrl": null,
+              "minStock": null,
+              "name": "Garbanzos",
+              "openFoodFactsData": null,
+              "updatedAt": "2026-01-03T10:00:00.000Z"
+            },
+            "matchedProductId": "cfixture00000000000000006",
+            "parsedName": "Garbanzos",
+            "parsedPrice": "0.85",
+            "parsedQuantity": "1",
+            "rawText": "GARBANZOS 0,85",
+            "receiptId": "cfixture00000000000000022"
+          },
+          {
+            "candidates": [],
+            "id": "cfixture00000000000000025",
+            "matchConfidence": 1,
+            "matchStatus": "USER_CONFIRMED",
+            "matchedProduct": {
+              "barcode": null,
+              "brand": null,
+              "category": "Verdura",
+              "createdAt": "2026-01-02T10:00:00.000Z",
+              "defaultUnit": "kg",
+              "householdId": "cfixture00000000000000001",
+              "id": "cfixture00000000000000008",
+              "imageUrl": null,
+              "minStock": "1",
+              "name": "Tomate",
+              "openFoodFactsData": null,
+              "updatedAt": "2026-01-03T10:00:00.000Z"
+            },
+            "matchedProductId": "cfixture00000000000000008",
+            "parsedName": "Tomate",
+            "parsedPrice": "2.1",
+            "parsedQuantity": "1.25",
+            "rawText": "TOMATE 2,10",
+            "receiptId": "cfixture00000000000000022"
+          },
+          {
+            "candidates": [],
+            "id": "cfixture00000000000000026",
+            "matchConfidence": null,
+            "matchStatus": "SKIPPED",
+            "matchedProduct": null,
+            "matchedProductId": null,
+            "parsedName": null,
+            "parsedPrice": null,
+            "parsedQuantity": null,
+            "rawText": "BOLSA",
+            "receiptId": "cfixture00000000000000022"
+          }
+        ],
+        "printedArticles": 4,
+        "purchaseDate": "2026-04-01T10:00:00.000Z",
+        "status": "NEEDS_REVIEW",
+        "store": {
+          "id": "cfixture00000000000000012",
+          "name": "Mercadona"
+        },
+        "storeId": "cfixture00000000000000012",
+        "ticketQuad": [
+          [
+            0.1,
+            0.1
+          ],
+          [
+            0.9,
+            0.1
+          ],
+          [
+            0.9,
+            0.9
+          ],
+          [
+            0.1,
+            0.9
+          ]
+        ],
+        "totalAmount": "5.35"
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "createdAt": [
+            "Date"
+          ],
+          "items.0.parsedPrice": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.parsedQuantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.1.matchedProduct.createdAt": [
+            "Date"
+          ],
+          "items.1.matchedProduct.updatedAt": [
+            "Date"
+          ],
+          "items.1.parsedPrice": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.1.parsedQuantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.2.matchedProduct.createdAt": [
+            "Date"
+          ],
+          "items.2.matchedProduct.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.2.matchedProduct.updatedAt": [
+            "Date"
+          ],
+          "items.2.parsedPrice": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.2.parsedQuantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "purchaseDate": [
+            "Date"
+          ],
+          "totalAmount": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

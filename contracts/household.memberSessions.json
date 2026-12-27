@@ -1,0 +1,34 @@
+{
+  "result": {
+    "data": {
+      "json": [
+        {
+          "device": {
+            "browser": "Stoky",
+            "os": "iOS"
+          },
+          "expiresAt": "2027-03-27T00:29:24.198Z",
+          "id": "cfixture000000000000000000000005",
+          "lastUsedAt": "2026-12-27T00:29:24.197Z",
+          "remembered": true,
+          "screen": null,
+          "signedInAt": "2026-12-27T00:29:24.198Z"
+        }
+      ],
+      "meta": {
+        "v": 1,
+        "values": {
+          "0.expiresAt": [
+            "Date"
+          ],
+          "0.lastUsedAt": [
+            "Date"
+          ],
+          "0.signedInAt": [
+            "Date"
+          ]
+        }
+      }
+    }
+  }
+}

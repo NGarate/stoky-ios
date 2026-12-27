@@ -1,0 +1,85 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "items": [
+          {
+            "_count": {
+              "items": 0
+            },
+            "createdAt": "2026-04-02T10:00:00.000Z",
+            "id": "cfixture00000000000000021",
+            "purchaseDate": null,
+            "status": "PROCESSING",
+            "store": null,
+            "storeId": null,
+            "totalAmount": null
+          },
+          {
+            "_count": {
+              "items": 4
+            },
+            "createdAt": "2026-04-01T10:00:00.000Z",
+            "id": "cfixture00000000000000022",
+            "purchaseDate": "2026-04-01T10:00:00.000Z",
+            "status": "NEEDS_REVIEW",
+            "store": {
+              "id": "cfixture00000000000000012",
+              "name": "Mercadona"
+            },
+            "storeId": "cfixture00000000000000012",
+            "totalAmount": "5.35"
+          },
+          {
+            "_count": {
+              "items": 3
+            },
+            "createdAt": "2026-03-15T10:00:00.000Z",
+            "id": "cfixture00000000000000020",
+            "purchaseDate": "2026-03-15T10:00:00.000Z",
+            "status": "APPLIED",
+            "store": {
+              "id": "cfixture00000000000000012",
+              "name": "Mercadona"
+            },
+            "storeId": "cfixture00000000000000012",
+            "totalAmount": "2.8"
+          }
+        ],
+        "nextCursor": null
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "items.0.createdAt": [
+            "Date"
+          ],
+          "items.1.createdAt": [
+            "Date"
+          ],
+          "items.1.purchaseDate": [
+            "Date"
+          ],
+          "items.1.totalAmount": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.2.createdAt": [
+            "Date"
+          ],
+          "items.2.purchaseDate": [
+            "Date"
+          ],
+          "items.2.totalAmount": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}
