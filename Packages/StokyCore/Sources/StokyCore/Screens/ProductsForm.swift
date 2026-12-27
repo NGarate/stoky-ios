@@ -245,9 +245,8 @@ public final class ProductEditor {
         return false
     }
 
-    /// The barcode is all that is unique about a product. The web looks for
-    /// "unique constraint", which the server no longer says
-    /// (`src/server/trpc/prisma-errors.ts`).
+    /// The barcode is all that is unique about a product, so a conflict is that
+    /// (`src/server/trpc/prisma-errors.ts`). The web reads the same from the message.
     private func refusalKey(_ no: TRPCError) -> String {
         if no.code == "CONFLICT" { return "errorBarcodeTakenServer" }
         if original != nil, no.code == "NOT_FOUND" { return "errorNotFound" }
