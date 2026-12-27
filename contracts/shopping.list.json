@@ -23,7 +23,6 @@
                 "imageUrl": null,
                 "minStock": "1",
                 "name": "Tomate",
-                "openFoodFactsData": null,
                 "updatedAt": "2026-01-03T10:00:00.000Z"
               },
               "productId": "cfixture00000000000000008",
@@ -66,7 +65,6 @@
                 "imageUrl": null,
                 "minStock": "1",
                 "name": "Tomate",
-                "openFoodFactsData": null,
                 "updatedAt": "2026-01-03T10:00:00.000Z"
               },
               "productId": "cfixture00000000000000008",
@@ -90,7 +88,6 @@
                 "imageUrl": null,
                 "minStock": null,
                 "name": "Garbanzos",
-                "openFoodFactsData": null,
                 "updatedAt": "2026-01-03T10:00:00.000Z"
               },
               "productId": "cfixture00000000000000006",
@@ -114,11 +111,6 @@
                 "imageUrl": "https://example.com/leche.jpg",
                 "minStock": "2.5",
                 "name": "Leche entera",
-                "openFoodFactsData": {
-                  "nova_group": 1,
-                  "nutriscore_grade": "b",
-                  "product_name": "Leche entera"
-                },
                 "updatedAt": "2026-01-03T10:00:00.000Z"
               },
               "productId": "cfixture00000000000000007",

@@ -108,7 +108,8 @@ public struct AddStockInput: TRPCInput {
     }
 }
 
-/// `consumeStockSchema` plus `consumeFromLocationId`.
+/// `consumeStockSchema`. With a `locationId` it takes from there alone, and is a
+/// 409 when that place holds less, whatever there is elsewhere.
 public struct ConsumeStockInput: TRPCInput {
     public var productId: String
     public var quantity: Double
@@ -116,21 +117,18 @@ public struct ConsumeStockInput: TRPCInput {
     public var batchId: String?
     public var expirationDate: Date?
     public var locationId: String?
-    public var consumeFromLocationId: String?
     public var note: String?
 
     public static var dateKeys: Set<String> { ["expirationDate"] }
 
     public init(productId: String, quantity: Double, unit: String, batchId: String? = nil,
-                expirationDate: Date? = nil, locationId: String? = nil,
-                consumeFromLocationId: String? = nil, note: String? = nil) {
+                expirationDate: Date? = nil, locationId: String? = nil, note: String? = nil) {
         self.productId = productId
         self.quantity = quantity
         self.unit = unit
         self.batchId = batchId
         self.expirationDate = expirationDate
         self.locationId = locationId
-        self.consumeFromLocationId = consumeFromLocationId
         self.note = note
     }
 }
@@ -183,17 +181,12 @@ public struct StockHistoryPage: Codable, Hashable, Sendable {
 
 public struct ExpiringInput: TRPCInput {
     public var days: Int
-    public var locationId: String?
-
-    public init(days: Int = 7, locationId: String? = nil) {
-        self.days = days
-        self.locationId = locationId
-    }
+    public init(days: Int = 7) { self.days = days }
 }
 
+/// `z.object({})`: with no input at all it is a 400.
 public struct ExpiredInput: TRPCInput {
-    public var locationId: String?
-    public init(locationId: String? = nil) { self.locationId = locationId }
+    public init() {}
 }
 
 /// A batch with an expiry date and something left of it. Days are whole

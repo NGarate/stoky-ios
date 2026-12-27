@@ -91,8 +91,8 @@ public struct InventoryMoveForm {
             storeId: paid == nil ? nil : storeId)
     }
 
-    /// `locationId`, not `consumeFromLocationId`, which would check the amount
-    /// against that one place and not against the figure on screen.
+    /// With a place it takes from there alone: the server can refuse what the
+    /// figure on screen, the household's, allows.
     func consumption(of product: PickedProduct) -> ConsumeStockInput {
         ConsumeStockInput(productId: product.id, quantity: amount, unit: trimmedUnit, locationId: locationId, note: sentNote)
     }

@@ -126,8 +126,8 @@ struct StoredRead: Codable {
     var payload: JSONValue
 }
 
-/// The files, one for each question, away from the main actor: a catalogue with
-/// its nutrition data takes a quarter of a second to read.
+/// The files, one for each question, away from the main actor: a catalogue can
+/// be long.
 actor ReadFiles {
     private let directory: URL
     private var isSwept = false

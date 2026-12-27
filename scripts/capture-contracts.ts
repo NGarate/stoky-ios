@@ -376,7 +376,6 @@ await capture("product.getById", { id: milk.id });
 await capture("product.getByBarcode", { barcode: milk.barcode });
 await capture("product.getByBarcode", { barcode: "0000000000000" }, { as: "missing" });
 await capture("product.suggestions");
-await capture("location.list");
 await capture("location.getTree");
 await capture("store.list", {});
 await capture("inventory.getStockOverview", { limit: 20, page: 1, sort: "name", direction: "asc" });

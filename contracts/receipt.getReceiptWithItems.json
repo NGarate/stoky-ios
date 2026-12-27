@@ -46,7 +46,6 @@
               "imageUrl": null,
               "minStock": null,
               "name": "Garbanzos",
-              "openFoodFactsData": null,
               "updatedAt": "2026-01-03T10:00:00.000Z"
             },
             "matchedProductId": "cfixture00000000000000006",
@@ -72,7 +71,6 @@
               "imageUrl": null,
               "minStock": "1",
               "name": "Tomate",
-              "openFoodFactsData": null,
               "updatedAt": "2026-01-03T10:00:00.000Z"
             },
             "matchedProductId": "cfixture00000000000000008",

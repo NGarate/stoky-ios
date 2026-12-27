@@ -54,7 +54,6 @@ public enum Procedures {
     }
 
     public enum Location {
-        public static let list = Procedure<NoInput, [StorageLocation]>("location.list", .query)        // H
         /// Roots only, the rest nested in `children`.
         public static let getTree = Procedure<NoInput, [StorageLocation]>("location.getTree", .query)  // H
         public static let create = Procedure<CreateLocationInput, StorageLocation>("location.create", .mutation) // A

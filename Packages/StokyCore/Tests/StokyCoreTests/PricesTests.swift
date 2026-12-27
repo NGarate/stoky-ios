@@ -24,7 +24,7 @@ struct PricesTests {
     @Test func aRowSaysItsLastPriceOrThatThereIsNone() throws {
         let products = try captured(Procedures.Price.getProductPrices)
         #expect(products.map { Prices.last(of: $0, inSpanish) } == [
-            "\(Money.unitPrice(1.2, "EUR")) por l", "No hay precios registrados", "\(Money.unitPrice(2.8, "EUR")) por kg",
+            "No hay precios registrados", "\(Money.unitPrice(1.2, "EUR")) por l", "\(Money.unitPrice(2.8, "EUR")) por kg",
         ])
     }
 }

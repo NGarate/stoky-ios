@@ -56,12 +56,10 @@ public struct Receipt: Codable, Hashable, Sendable, Identifiable {
 }
 
 public struct ReceiptListInput: TRPCInput {
-    public var status: ReceiptStatus?
     public var limit: Int
     public var cursor: String?
 
-    public init(status: ReceiptStatus? = nil, limit: Int = 20, cursor: String? = nil) {
-        self.status = status
+    public init(limit: Int = 20, cursor: String? = nil) {
         self.limit = limit
         self.cursor = cursor
     }
@@ -159,7 +157,8 @@ public struct ReceiptItem: Codable, Hashable, Sendable, Identifiable {
     public var matchConfidence: Double?
     public var matchStatus: MatchStatus
     public var matchedProduct: Product?
-    /// Empty once a person has decided. Absent from `getAppliedSummary`.
+    /// Empty once a person has decided, and while the receipt is being read.
+    /// Absent from `getAppliedSummary`.
     public var candidates: [MatchCandidate]?
     /// What applying the line wrote. Only `getAppliedSummary` sends them.
     public var stockEntry: StockEntry?

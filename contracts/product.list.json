@@ -5,9 +5,6 @@
         "nextCursor": null,
         "products": [
           {
-            "_count": {
-              "stockEntries": 1
-            },
             "barcode": null,
             "brand": null,
             "category": null,
@@ -18,14 +15,10 @@
             "imageUrl": null,
             "minStock": null,
             "name": "Garbanzos",
-            "openFoodFactsData": null,
             "totalStock": "4",
             "updatedAt": "2026-01-03T10:00:00.000Z"
           },
           {
-            "_count": {
-              "stockEntries": 4
-            },
             "barcode": "8480000100000",
             "brand": "Hacendado",
             "category": "Lácteos",
@@ -36,18 +29,10 @@
             "imageUrl": "https://example.com/leche.jpg",
             "minStock": "2.5",
             "name": "Leche entera",
-            "openFoodFactsData": {
-              "nova_group": 1,
-              "nutriscore_grade": "b",
-              "product_name": "Leche entera"
-            },
             "totalStock": "3.5",
             "updatedAt": "2026-01-03T10:00:00.000Z"
           },
           {
-            "_count": {
-              "stockEntries": 2
-            },
             "barcode": null,
             "brand": null,
             "category": "Verdura",
@@ -58,7 +43,6 @@
             "imageUrl": null,
             "minStock": "1",
             "name": "Tomate",
-            "openFoodFactsData": null,
             "totalStock": "0",
             "updatedAt": "2026-01-03T10:00:00.000Z"
           }

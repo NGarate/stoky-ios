@@ -2,7 +2,7 @@
   "result": {
     "data": {
       "json": {
-        "exportedAt": "2026-12-27T00:35:53.420Z",
+        "exportedAt": "2026-12-27T18:02:04.465Z",
         "formatVersion": 1,
         "household": {
           "createdAt": "2026-01-01T10:00:00.000Z",
@@ -23,7 +23,7 @@
         ],
         "members": [
           {
-            "createdAt": "2026-12-27T00:35:52.749Z",
+            "createdAt": "2026-12-27T18:02:03.859Z",
             "email": "olivia@example.com",
             "id": "cfixture00000000000000001",
             "locale": "es",
@@ -31,7 +31,7 @@
             "role": "OWNER"
           },
           {
-            "createdAt": "2026-12-27T00:35:52.779Z",
+            "createdAt": "2026-12-27T18:02:03.881Z",
             "email": "cocina@example.com",
             "id": "cfixture00000000000000004",
             "locale": "es",
@@ -103,7 +103,7 @@
               {
                 "batchId": null,
                 "createdAt": "2026-02-01T10:00:00.000Z",
-                "expirationDate": "2026-12-29T00:35:52.804Z",
+                "expirationDate": "2026-12-29T18:02:03.902Z",
                 "id": "cfixture00000000000000017",
                 "locationId": "cfixture00000000000000014",
                 "note": null,
@@ -127,7 +127,7 @@
               {
                 "batchId": null,
                 "createdAt": "2026-02-03T10:00:00.000Z",
-                "expirationDate": "2027-01-02T00:35:52.811Z",
+                "expirationDate": "2027-01-02T18:02:03.909Z",
                 "id": "cfixture00000000000000016",
                 "locationId": null,
                 "note": null,
@@ -139,7 +139,7 @@
               {
                 "batchId": null,
                 "createdAt": "2026-02-04T10:00:00.000Z",
-                "expirationDate": "2026-12-24T00:35:52.814Z",
+                "expirationDate": "2026-12-24T18:02:03.911Z",
                 "id": "cfixture00000000000000013",
                 "locationId": "cfixture00000000000000014",
                 "note": "Recuento",

@@ -7,7 +7,7 @@
           "createdAt": "2026-02-01T10:00:00.000Z",
           "createdBy": "cfixture00000000000000001",
           "daysUntilExpiry": 2,
-          "expirationDate": "2026-12-29T00:35:52.804Z",
+          "expirationDate": "2026-12-29T18:02:03.902Z",
           "id": "cfixture00000000000000017",
           "isExpiringSoon": true,
           "location": {
@@ -30,11 +30,6 @@
             "imageUrl": "https://example.com/leche.jpg",
             "minStock": "2.5",
             "name": "Leche entera",
-            "openFoodFactsData": {
-              "nova_group": 1,
-              "nutriscore_grade": "b",
-              "product_name": "Leche entera"
-            },
             "updatedAt": "2026-01-03T10:00:00.000Z"
           },
           "productId": "cfixture00000000000000007",
@@ -47,7 +42,7 @@
           "createdAt": "2026-02-03T10:00:00.000Z",
           "createdBy": "cfixture00000000000000001",
           "daysUntilExpiry": 6,
-          "expirationDate": "2027-01-02T00:35:52.811Z",
+          "expirationDate": "2027-01-02T18:02:03.909Z",
           "id": "cfixture00000000000000016",
           "isExpiringSoon": false,
           "location": null,
@@ -65,11 +60,6 @@
             "imageUrl": "https://example.com/leche.jpg",
             "minStock": "2.5",
             "name": "Leche entera",
-            "openFoodFactsData": {
-              "nova_group": 1,
-              "nutriscore_grade": "b",
-              "product_name": "Leche entera"
-            },
             "updatedAt": "2026-01-03T10:00:00.000Z"
           },
           "productId": "cfixture00000000000000007",

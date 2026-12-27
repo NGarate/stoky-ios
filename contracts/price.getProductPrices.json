@@ -3,6 +3,20 @@
     "data": {
       "json": [
         {
+          "barcode": null,
+          "brand": null,
+          "category": null,
+          "createdAt": "2026-01-02T10:00:00.000Z",
+          "defaultUnit": "unit",
+          "householdId": "cfixture00000000000000002",
+          "id": "cfixture00000000000000006",
+          "imageUrl": null,
+          "minStock": null,
+          "name": "Garbanzos",
+          "priceRecords": [],
+          "updatedAt": "2026-01-03T10:00:00.000Z"
+        },
+        {
           "barcode": "8480000100000",
           "brand": "Hacendado",
           "category": "Lácteos",
@@ -13,11 +27,6 @@
           "imageUrl": "https://example.com/leche.jpg",
           "minStock": "2.5",
           "name": "Leche entera",
-          "openFoodFactsData": {
-            "nova_group": 1,
-            "nutriscore_grade": "b",
-            "product_name": "Leche entera"
-          },
           "priceRecords": [
             {
               "currency": "EUR",
@@ -43,21 +52,6 @@
         {
           "barcode": null,
           "brand": null,
-          "category": null,
-          "createdAt": "2026-01-02T10:00:00.000Z",
-          "defaultUnit": "unit",
-          "householdId": "cfixture00000000000000002",
-          "id": "cfixture00000000000000006",
-          "imageUrl": null,
-          "minStock": null,
-          "name": "Garbanzos",
-          "openFoodFactsData": null,
-          "priceRecords": [],
-          "updatedAt": "2026-01-03T10:00:00.000Z"
-        },
-        {
-          "barcode": null,
-          "brand": null,
           "category": "Verdura",
           "createdAt": "2026-01-02T10:00:00.000Z",
           "defaultUnit": "kg",
@@ -66,7 +60,6 @@
           "imageUrl": null,
           "minStock": "1",
           "name": "Tomate",
-          "openFoodFactsData": null,
           "priceRecords": [
             {
               "currency": "EUR",
@@ -96,38 +89,38 @@
           "0.createdAt": [
             "Date"
           ],
-          "0.minStock": [
-            [
-              "custom",
-              "decimal"
-            ]
-          ],
-          "0.priceRecords.0.price": [
-            [
-              "custom",
-              "decimal"
-            ]
-          ],
-          "0.priceRecords.0.quantity": [
-            [
-              "custom",
-              "decimal"
-            ]
-          ],
-          "0.priceRecords.0.recordedAt": [
-            "Date"
-          ],
-          "0.priceRecords.0.unitPrice": [
-            [
-              "custom",
-              "decimal"
-            ]
-          ],
           "0.updatedAt": [
             "Date"
           ],
           "1.createdAt": [
             "Date"
+          ],
+          "1.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "1.priceRecords.0.price": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "1.priceRecords.0.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "1.priceRecords.0.recordedAt": [
+            "Date"
+          ],
+          "1.priceRecords.0.unitPrice": [
+            [
+              "custom",
+              "decimal"
+            ]
           ],
           "1.updatedAt": [
             "Date"

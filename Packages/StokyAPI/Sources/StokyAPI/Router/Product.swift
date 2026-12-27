@@ -12,7 +12,8 @@ public struct Product: Codable, Hashable, Sendable, Identifiable {
     public var imageUrl: String?
     public var defaultUnit: String
     public var minStock: Double?
-    /// Raw Open Food Facts payload; `StokyCore.Rating` reads it.
+    /// Raw Open Food Facts payload; `StokyCore.Rating` reads it. Absent from the
+    /// lists, a product inside a row of one included: ask `getById`.
     public var openFoodFactsData: JSONValue?
     public var createdAt: Date
     public var updatedAt: Date

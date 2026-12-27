@@ -244,6 +244,7 @@ private extension Capture {
             #expect($0.products.map(\.name) == ["Garbanzos", "Leche entera", "Tomate"])
             #expect($0.products.map(\.totalStock) == [4, 3.5, 0])
             #expect($0.products.map(\.minStock) == [nil, 2.5, 1])
+            #expect($0.products.allSatisfy { $0.openFoodFactsData == nil }, "only the product's own page draws it")
             #expect($0.products.last?.updatedAt == date("2026-01-03T10:00:00.000Z"))
             #expect($0.nextCursor == nil, "a null tagged `undefined`")
         }
@@ -301,12 +302,6 @@ private extension Capture {
     }
 
     @List static var location: [Capture] {
-        answer("location.list", Procedures.Location.list) {
-            #expect($0.map(\.name) == ["Cocina", "Nevera"])
-            #expect($0.map(\.count?.stockEntries) == [0, 2])
-            #expect($0.first?.children?.map(\.name) == ["Nevera"])
-            #expect($0.first?.children?.first?.count == nil)
-        }
         answer("location.getTree", Procedures.Location.getTree) {
             #expect($0.map(\.name) == ["Cocina"])
             #expect($0.first?.children?.first?.count?.stockEntries == 2)
@@ -517,7 +512,8 @@ private extension Capture {
             #expect($0.first?.currency == "EUR")
         }
         answer("price.getProductPrices", Procedures.Price.getProductPrices, ProductPricesInput()) {
-            #expect($0.map { $0.priceRecords?.map(\.price) } == [[1.2], [], [2.8]])
+            #expect($0.map(\.name) == ["Garbanzos", "Leche entera", "Tomate"])
+            #expect($0.map { $0.priceRecords?.map(\.price) } == [[], [1.2], [2.8]])
         }
         answer("data.exportHousehold", Procedures.Data.exportHousehold) {
             #expect($0["formatVersion"] == 1)

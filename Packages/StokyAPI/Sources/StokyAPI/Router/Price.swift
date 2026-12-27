@@ -22,12 +22,10 @@ public struct PriceRecord: Codable, Hashable, Sendable, Identifiable {
 /// `priceHistorySchema`
 public struct PriceHistoryInput: TRPCInput {
     public var productId: String
-    public var storeId: String?
     public var days: Int
 
-    public init(productId: String, storeId: String? = nil, days: Int = 90) {
+    public init(productId: String, days: Int = 90) {
         self.productId = productId
-        self.storeId = storeId
         self.days = days
     }
 }

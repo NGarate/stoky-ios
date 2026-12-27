@@ -8,13 +8,8 @@ public struct Store: Codable, Hashable, Sendable, Identifiable {
 
 /// `storeQuerySchema`. No cursor: 100 is all there is.
 public struct StoreQuery: TRPCInput {
-    public var search: String?
     public var limit: Int
-
-    public init(search: String? = nil, limit: Int = 100) {
-        self.search = search
-        self.limit = limit
-    }
+    public init(limit: Int = 100) { self.limit = limit }
 }
 
 /// `storeSchema`

@@ -5,7 +5,7 @@
         "barcode": null,
         "brand": "La Fallera",
         "category": null,
-        "createdAt": "2026-12-27T00:35:53.566Z",
+        "createdAt": "2026-12-27T18:02:04.599Z",
         "defaultUnit": "kg",
         "householdId": "cfixture00000000000000002",
         "id": "cfixture00000000000000044",
@@ -13,7 +13,7 @@
         "minStock": "0.5",
         "name": "Arroz bomba",
         "openFoodFactsData": null,
-        "updatedAt": "2026-12-27T00:35:53.576Z"
+        "updatedAt": "2026-12-27T18:02:04.609Z"
       },
       "meta": {
         "v": 1,

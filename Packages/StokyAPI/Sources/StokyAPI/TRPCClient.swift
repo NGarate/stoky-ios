@@ -34,8 +34,8 @@ public struct Procedure<Input: TRPCInput, Output: Decodable & Sendable>: Sendabl
     /// that throws was written by another version of the app: ask again.
     public func decode(_ payload: JSONValue) throws -> Output {
         do {
-            // shortcut: the payload is read twice, 0.25 s for 100 products with all
-            // their nutrition data; decode from the tree if a list ever feels slow.
+            // shortcut: the payload is read twice, 0.25 s for 100 products when lists
+            // still carried nutrition data; decode from the tree if one ever feels slow.
             return try ISO8601.decoder().decode(Output.self, from: payload.serialized())
         } catch {
             throw TRPCClientError.decoding(path: path, underlying: error)

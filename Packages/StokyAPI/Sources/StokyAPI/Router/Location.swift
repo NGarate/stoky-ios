@@ -8,11 +8,10 @@ public struct StorageLocation: Codable, Hashable, Sendable, Identifiable {
     public var id: String
     public var name: String
     public var parentId: String?
-    /// One level in `list`, `create` and `update`, all of them in `getTree`,
-    /// absent from a location inside another row.
+    /// All of them in `getTree`, one level in `create` and `update`, absent from
+    /// a location inside another row.
     public var children: [StorageLocation]?
-    /// How many stock entries name it. Only `list` and `getTree` send it, and
-    /// only `getTree` for the children.
+    /// How many stock entries name it. Only `getTree` sends it.
     public var count: Count?
 
     enum CodingKeys: String, CodingKey {

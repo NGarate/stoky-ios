@@ -4,7 +4,7 @@
       "json": [
         {
           "batchId": "cfixture00000000000000017",
-          "createdAt": "2026-12-27T00:35:53.671Z",
+          "createdAt": "2026-12-27T18:02:04.691Z",
           "createdBy": "cfixture00000000000000001",
           "expirationDate": null,
           "id": "cfixture00000000000000048",
@@ -43,7 +43,7 @@
         },
         {
           "batchId": "cfixture00000000000000016",
-          "createdAt": "2026-12-27T00:35:53.676Z",
+          "createdAt": "2026-12-27T18:02:04.695Z",
           "createdBy": "cfixture00000000000000001",
           "expirationDate": null,
           "id": "cfixture00000000000000049",
@@ -77,7 +77,7 @@
         },
         {
           "batchId": "cfixture00000000000000041",
-          "createdAt": "2026-12-27T00:35:53.681Z",
+          "createdAt": "2026-12-27T18:02:04.698Z",
           "createdBy": "cfixture00000000000000001",
           "expirationDate": null,
           "id": "cfixture00000000000000050",
@@ -116,7 +116,7 @@
         },
         {
           "batchId": "cfixture00000000000000047",
-          "createdAt": "2026-12-27T00:35:53.685Z",
+          "createdAt": "2026-12-27T18:02:04.702Z",
           "createdBy": "cfixture00000000000000001",
           "expirationDate": null,
           "id": "cfixture00000000000000051",
