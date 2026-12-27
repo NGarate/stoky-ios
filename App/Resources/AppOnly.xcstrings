@@ -544,6 +544,108 @@
           }
         }
       }
+    },
+    "sync.mayBeSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count, plural, one {# cambio puede estar ya guardado. Compruébalo antes de volver a enviarlo.} other {# cambios pueden estar ya guardados. Compruébalos antes de volver a enviarlos.}}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count, plural, one {# change may already be saved. Check before sending it again.} other {# changes may already be saved. Check before sending them again.}}"
+          }
+        }
+      }
+    },
+    "sync.notStoky": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count, plural, one {# cambio sin enviar} other {# cambios sin enviar}}. Lo que responde no es tu servidor de Stoky: puede que la wifi pida entrar en una página antes de dejarte pasar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count, plural, one {# change not sent yet} other {# changes not sent yet}}. What answers is not your Stoky server: the Wi-Fi may want you to sign in on a page first."
+          }
+        }
+      }
+    },
+    "sync.reasonMayBeSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se envió hace mucho y no llegó respuesta. Puede que se guardara: compruébalo antes de volver a enviarlo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was sent long ago and no answer came. It may have been saved: check before sending it again."
+          }
+        }
+      }
+    },
+    "sync.sendAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se guardó: enviarlo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was not saved: send it"
+          }
+        }
+      }
+    },
+    "write.notSent": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido llegar a tu servidor, así que no se ha guardado. Vuelve a intentarlo cuando tengas conexión."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your server could not be reached, so it was not saved. Try again once you have a connection."
+          }
+        }
+      }
+    },
+    "write.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sabemos si se ha guardado. Mira cómo ha quedado antes de volver a intentarlo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We do not know whether it was saved. Check how things stand before trying again."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
