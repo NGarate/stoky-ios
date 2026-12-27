@@ -9,7 +9,7 @@ import PackageDescription
 // each source says which one.
 let package = Package(
     name: "StokyAPI",
-    platforms: [.iOS(.v18), .macOS(.v15)],
+    platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
         .library(name: "StokyAPI", targets: ["StokyAPI"]),
     ],
