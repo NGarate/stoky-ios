@@ -75,18 +75,12 @@ struct ExpiryStatusBadge: View {
     var density: Density = .default
 
     var body: some View {
-        Badge(text: words, tone: tone, variant: onTintedRow ? .outline : .solid, density: density)
+        Badge(text: words, tone: Expiry.tone(days: days), variant: onTintedRow ? .outline : .solid, density: density)
     }
 
     private var words: String {
         days < 0
             ? Messages.text("inventory.expiryStatus.past", ["days": -days])
             : Messages.text("inventory.expiryStatus.upcoming", ["days": days])
-    }
-
-    // shortcut: `EXPIRING_SOON_DAYS` (`lib/inventory/batches.ts`) lives here, move it when StokyCore has the expiry rules
-    private var tone: Tone {
-        if days < 0 { return .danger }
-        return days <= 3 ? .warn : .neutral
     }
 }
