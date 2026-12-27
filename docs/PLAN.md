@@ -26,11 +26,13 @@ captured contracts (§5) are for.
 It is kept only in the Keychain, and the app stores no cookie of any kind: a stored
 `stoky_device` breaks the next sign-in. Redirects are followed only within the origin,
 the session names itself `Stoky/<v> (iPhone; iOS <v>)` for "Tus dispositivos", and
-signing out ends it on the server. **An account with two-step verification is refused**
-with a sentence that points to the web. Carrying the challenge cookie by hand lost
-because the server withholds the token from a request that had a cookie; a hand-off to
-the browser lost because it needs a page, a code store and an exchange endpoint there. A
-session that ends keeps its unsent changes on the device, in view. **Face ID or the
+signing out ends it on the server. **An account with two-step verification is asked for
+its code**, from the authenticator or a backup one, when the server hands the challenge in
+a header (§7); the challenge stays in memory and goes with the step. A server that does
+not is refused with a sentence that points to the web. Carrying the challenge cookie by
+hand lost because the server withholds the token from a request that had a cookie; a
+hand-off to the browser lost because it needs a page, a code store and an exchange
+endpoint there. A session that ends keeps its unsent changes on the device, in view. **Face ID or the
 passcode** stands before the four actions the server performs without a password:
 setting a member's password, changing a role, removing a member, exporting.
 
@@ -149,7 +151,8 @@ nothing signals that reading has ended, so `getStatus` is polled.
   what only the bundle can show: a real string, every colour and symbol.
 - **Captured contracts:** `contracts/` is what `stoky`'s own handler answered, and the
   packages must read all of it. **Weekly,** a job captures again from `master` there and
-  fails when a shape differs.
+  fails when a shape differs. What comes from a branch not merged there is listed in
+  `contracts/UNMERGED` with its commit, and its absence from `master` is not a failure.
 - **Screenshots of every screen** (light, dark, largest text), by that same job, without
   baselines: nobody here can otherwise see the app.
 - **A real phone** for the camera, the Keychain, file protection and VoiceOver. No
@@ -157,8 +160,8 @@ nothing signals that reading has ended, so `getStatus` is polled.
 
 ## 6. Out of this pass
 
-- Setting up two-step verification and passkeys: links to the web. Turning two-step on
-  would lock the account out of the app.
+- Setting up two-step verification and passkeys, and signing in with a passkey: links to
+  the web.
 - `reframe`, `readRegion`, and corner framing for photographs from the library.
 - The tablet's rail and tables: an iPad gets the same column, width-capped.
 - Background refresh, notifications and widgets. Remote push needs the publisher's key
@@ -167,6 +170,10 @@ nothing signals that reading has ended, so `getStatus` is polled.
   (guideline 2.1(a)).
 
 ## 7. What the web owes back
+
+**The second step of a sign-in without cookies** (D156 there): written on the branch
+`feat/native-second-step-2026-12-27` (`fa7e3c03`), and on 2026-12-27 neither merged nor
+deployed. Until it is, an account with two-step verification cannot sign in here.
 
 Rules that exist here first: the first-attempt stamp and the 80-day gate (`ISSUES.md`
 OFFLINE-1 there), the state for something other than Stoky answering, and the add and
@@ -177,7 +184,7 @@ consume forms through the queue. And a gap on the server:
 ## 8. Open questions for the owner
 
 Answered on 2026-12-27: iOS 26 is the floor; two accounts will use two-step
-verification, so the app has to ask for the code (§7); the repository is public, like
+verification, so the app asks for the code (§2.2, §7); the repository is public, like
 `stoky`; an Apple developer account does not exist yet and will be created.
 
 1. **Bundle identifier, team, store name.** `es.accn.stoky` and "Stoky" are in use; no

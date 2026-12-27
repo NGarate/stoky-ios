@@ -198,6 +198,11 @@ that carried one). What comes next, if the owner says yes, is on the server:
 the challenge in a header on the existing endpoints, no new endpoint. Open for
 the owner: does any account in the household use two-step.
 
+*Superseded, 2026-12-27:* two accounts will use it, so the refusal would lock them
+out. The server gained that header on a branch (`fa7e3c03`, D156 there; not merged
+yet) and the app asks for the code. The refusal stays for a server without it
+(`PLAN.md` §2.2, §7).
+
 ## D10. A write that was applied and whose answer could not be read
 
 Every quantity and price now arrives tagged `["custom","decimal"]`, which the
@@ -238,7 +243,7 @@ queue outlives a screen, so the rule in `AGENTS.md` holds.
    floor (D2).
 2. Does any account in the household use two-step verification? That account
    cannot sign in to the app until the server gains a cookie-less second step
-   (D9).
+   (D9). *Answered, 2026-12-27: two will.*
 3. An Apple developer account: without a Mac, TestFlight is the practical way
    onto a phone, and only a phone can prove the camera works.
 4. Would this repository be public, like `stoky`? Hosted macOS runners are

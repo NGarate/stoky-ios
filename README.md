@@ -78,8 +78,9 @@ checkout.
 Enter the address you use in the browser. HTTPS with a certificate the phone
 trusts, or plain HTTP for an address on your local network (a development server
 on `:3000`). A private certificate authority must be installed on the device; the
-app says so when that is the problem. An account with two-step verification
-cannot sign in to the app yet.
+app says so when that is the problem. An account with two-step verification is
+asked for its code if the server is recent enough to take it from the app
+([`docs/PLAN.md`](docs/PLAN.md) §7); otherwise it signs in on the web only.
 
 ## Licence
 

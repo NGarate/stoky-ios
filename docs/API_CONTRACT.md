@@ -3,6 +3,7 @@
 Read against `stoky` at `c6bbb235` (2026-12-14, `0.2.0-alpha.1`) on
 2026-12-27. Every path below is a file in that repository; when this document
 and the code disagree, the code is right and this document is the bug.
+One part is ahead of that commit, and says so: the second step of a sign-in (§2).
 
 The only API is **tRPC 11 over HTTP at `/api/trpc`**, with the **superjson**
 transformer, authenticated by a **Better Auth session**: a cookie in a
@@ -117,10 +118,28 @@ A 401 from tRPC, or `null` from `GET /api/auth/get-session`, means the session
 has ended. There is no refresh token and nothing to refresh: the token does not
 change while the session lives.
 
-**Two-step verification is not supported on native clients** (deferred by the
-owner, 2026-10-15). Such an account gets `twoFactorRedirect` in the body and
-no token, still with a 200, because the challenge is a cookie. It signs in on
-the web only.
+**Two-step verification.** The password step of such an account answers 200 with
+`{"twoFactorRedirect":true,"twoFactorMethods":["totp"]}`, which is read before
+`set-auth-token`. What comes with it depends on the server:
+
+- **`c6bbb235`, and whatever is deployed today:** the challenge is a cookie, so a
+  native client cannot go on, and the account signs in on the web only. The
+  `set-auth-token` beside it belongs to a session already deleted.
+- **From `fa7e3c03`** (D156 there; on 2026-12-27 a branch, neither merged nor
+  pushed): no token, and the challenge in the header **`x-stoky-two-factor`**.
+  `POST /api/auth/two-factor/verify-totp` or `…/verify-backup-code` with that header
+  exactly as it came, no cookie, and the body `{"code":"123456"}` answers as step 3
+  above does.
+
+A challenge lives ten minutes and survives five wrong codes. A code works once, on
+any device. Refusals, by `code`: 401 `INVALID_CODE` or `INVALID_BACKUP_CODE` (the
+challenge is still good); 401 `INVALID_TWO_FACTOR_COOKIE` and 400
+`TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE` (it is gone: the password again); 429
+`RATE_LIMITED` (the address's sign-in budget, which wrong codes spend too), 429
+`ACCOUNT_TEMPORARILY_LOCKED` (ten wrong in a row; both kinds, 15 minutes) and 429
+`TOO_MANY_WRONG_CODES` (the day's; a backup code still works), all three with
+`Retry-After`; 401 `TWO_FACTOR_UNREADABLE` (`STOKY_SECRET` was rotated; a backup code
+still works); 503 `AUTH_UNAVAILABLE`.
 
 **Lifetimes** (`src/lib/auth/session-policy.ts`)
 
@@ -167,6 +186,7 @@ defaults an operator can change by environment variable)
 | `receipt.readRegion` | 120/h per user |
 | Open Food Facts lookups | 60/h per user; skipped, not refused, when Valkey is down |
 | `addMember` and `resetMemberPassword` | 20/h per admin, shared |
+| wrong authenticator codes | 20/24 h per account |
 | re-entered password | 5/15 min per session, 20/15 min per account |
 
 The address is the peer's, or what `X-Forwarded-For` says when the peer is in
@@ -349,7 +369,7 @@ Where the app differs from the web:
 | Screen choice (dashboard / shopping / kitchen) | Server Action `chooseScreen` keyed on the `stoky_device` cookie | store the choice on the device |
 | Sign-out | Server Action `signOutAction` | `POST /api/auth/sign-out` |
 | Whether registration is open | decided while rendering `/register` | call `auth.register` and read the 403 |
-| Signing in with two-step verification | challenge cookie on `/login` | none; the web only |
+| Signing in with two-step verification | challenge cookie on `/login` | none; the web only, until `fa7e3c03` is merged (§2) |
 | Signing in with a passkey | challenge cookie on `/login` | none; the server publishes no associated-domains file |
 | OCR completion | — | poll `getStatus` |
 | Server version / capabilities | — | none |
