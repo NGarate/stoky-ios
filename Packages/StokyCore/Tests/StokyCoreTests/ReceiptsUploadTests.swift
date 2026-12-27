@@ -194,6 +194,23 @@ struct ReceiptsReadingTests {
         #expect(failed.reading.problem == nil)
     }
 
+    /// Tickets, asked seconds ago and so still fresh, says that it is being read.
+    @Test(arguments: ["NEEDS_REVIEW", "FAILED"]) func whatWasSeenWhileItWasReadIsAskedForAgain(_ end: String) async throws {
+        let session = try await phone.session()
+        phone.server.answers["receipt.list"] = .init(body: String(decoding: try contract("receipt.list"), as: UTF8.self))
+        let list = Loader(Procedures.Receipt.list, ReceiptListInput(limit: 50))
+        await list.load(from: session.reads)
+        phone.server.answers["receipt.getStatus"] = Self.status("PROCESSING")
+        let reading = ReceiptsReading(receiptId: "r1") { [phone] _ in
+            await list.load(from: session.reads)
+            #expect(phone.server.calls(to: "receipt.list").count == 1, "nothing has changed yet")
+            phone.server.answers["receipt.getStatus"] = Self.status(end)
+        }
+        _ = await reading.follow(in: session)
+        await list.load(from: session.reads)
+        #expect(phone.server.calls(to: "receipt.list").count == 2)
+    }
+
     @Test func itWaitsLongerWhenNobodyAnswersAndSaysSoAtTheThird() async throws {
         let twice = try await follow([Self.status("PROCESSING"), .offline, .offline])
         #expect(twice.waits == [1, 2, 4])

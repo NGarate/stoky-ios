@@ -184,11 +184,17 @@ public final class ReceiptsReading {
             switch step {
             case .ask(let seconds):
                 do { try await pause(seconds) } catch { return nil }
-            case .open(let destination): return destination
+            case .open(let destination):
+                // Tickets still says that it is being read.
+                session.reads.serverChanged()
+                return destination
+            case .offerAnother:
+                session.reads.serverChanged()
+                return nil
             case .notFound:
                 isNotFound = true
                 return nil
-            case .offerAnother, .stop: return nil
+            case .stop: return nil
             }
         }
     }
