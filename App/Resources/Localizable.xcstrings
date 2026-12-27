@@ -8314,23 +8314,6 @@
         }
       }
     },
-    "prices.priceStable": {
-      "extractionState": "manual",
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Precio estable"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Price stable"
-          }
-        }
-      }
-    },
     "prices.recordedOn": {
       "extractionState": "manual",
       "localizations": {
@@ -14345,6 +14328,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "The correction could not be saved. Try again."
+          }
+        }
+      }
+    },
+    "receipts.loadMore": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargar tickets anteriores"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load earlier receipts"
+          }
+        }
+      }
+    },
+    "receipts.loadingMore": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading…"
           }
         }
       }
