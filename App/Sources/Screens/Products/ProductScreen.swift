@@ -252,9 +252,11 @@ private struct ProductRating: View {
 
     private func badge(_ word: Rating.Word, _ score: Int) -> some View {
         let ink = word.tone == .neutral ? Color.stokyForeground : word.tone.ink
-        return HStack(alignment: .firstTextBaseline, spacing: Spacing.m) {
-            Text(Messages.text(word.key)).font(.stokyPageTitle)
-            Text(Messages.text("products.rating.scoreOutOf", ["score": score])).font(.stokySmall)
+        let name = Text(Messages.text(word.key)).font(.stokyPageTitle)
+        let points = Text(Messages.text("products.rating.scoreOutOf", ["score": score])).font(.stokySmall)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.m) { name; points }
+            VStack(alignment: .leading, spacing: 0) { name; points }
         }
         .foregroundStyle(ink)
         .padding(.horizontal, Spacing.l)
