@@ -29,7 +29,8 @@ public enum MessageFormat {
     private static func value(of block: Substring, _ arguments: Arguments, number: String?) -> String {
         let parts = block.split(separator: ",", maxSplits: 2)
         let name = parts.first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
-        let value = arguments[name]?.description
+        // A `Double` calls two "2.0"; the web's formatter says "2".
+        let value = arguments[name].map { ($0 as? Double).map(Quantity.number) ?? $0.description }
         guard parts.count == 3 else { return value ?? "{\(block)}" }
 
         var forms: [String: Substring] = [:]

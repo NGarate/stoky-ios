@@ -20,9 +20,9 @@ public enum Quantity {
     }
 
     /// The number as the web prints it: with a point, in Spanish too, and
-    /// without the ".0" a `Double` describes itself with. Every amount that goes
-    /// into a message goes through here.
+    /// without the ".0" a `Double` describes itself with. `MessageFormat` writes
+    /// its numbers with this too.
     public static func number(_ value: Double) -> String {
-        value == value.rounded() && abs(value) < 1e15 ? String(Int(value)) : "\(value)"
+        value == value.rounded() && abs(value) < 9e15 ? String(Int(value)) : "\(value)"
     }
 }

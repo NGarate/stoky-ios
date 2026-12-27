@@ -30,6 +30,7 @@ struct QuantityTests {
 
     @Test func numbersAreWrittenAsTheWebWritesThem() {
         #expect([0, -0.0, 2, -3, 0.125, 999_999_999.999].map(Quantity.number) == ["0", "0", "2", "-3", "0.125", "999999999.999"])
+        #expect(Quantity.number(1e15) == "1000000000000000")
         #expect(Quantity.number(1e300) == "1e+300")
     }
 }

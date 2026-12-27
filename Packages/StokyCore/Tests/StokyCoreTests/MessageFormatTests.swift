@@ -15,6 +15,14 @@ struct MessageFormatTests {
         #expect(MessageFormat.format(message, ["scope": "x"]) == "esta #")
     }
 
+    /// What `intl-messageformat` prints for the same numbers.
+    @Test func aDoubleIsWrittenAsTheWebWritesIt() {
+        #expect(MessageFormat.format("{a} de {b} {unit}", ["a": 2.0, "b": 1.5, "unit": "kg"]) == "2 de 1.5 kg")
+        #expect(MessageFormat.format("{n, plural, =2 {par} one {#} other {# de {n}}}", ["n": 2.0]) == "par")
+        #expect(MessageFormat.format("{n, plural, one {#} other {# de {n}}}", ["n": 3.0]) == "3 de 3")
+        #expect(MessageFormat.format("{n}", ["n": "2.0"]) == "2.0", "text is as given")
+    }
+
     @Test func wrongOrMissingArgumentsNeverTrap() {
         #expect(MessageFormat.format("{a} y {b}", ["a": "{b} %@ 100%", "c": 1]) == "{b} %@ 100% y {b}")
         #expect(MessageFormat.format("{n, plural, one {uno} other {varios}}", [:]) == "varios")
