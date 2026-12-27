@@ -256,6 +256,23 @@
         }
       }
     },
+    "products.chartSummary": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gráfica del stock del {from} al {to}: entre {low} y {high}."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stock chart from {from} to {to}: between {low} and {high}."
+          }
+        }
+      }
+    },
     "scan.codeInvalid": {
       "extractionState": "manual",
       "localizations": {
