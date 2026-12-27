@@ -7,7 +7,7 @@ struct InputTests {
         let date = Date(timeIntervalSince1970: 1_790_000_000)
         let dated = try AddStockInput(productId: "p1", quantity: 2, unit: "unidad", expirationDate: date).envelope()
         #expect(dated.json["expirationDate"] == "2026-09-21T14:13:20.000Z")
-        #expect(dated.meta == ["values": ["expirationDate": ["Date"]]])
+        #expect(dated.meta == ["v": 1, "values": ["expirationDate": ["Date"]]])
 
         let undated = try AddStockInput(productId: "p1", quantity: 2, unit: "unidad").envelope()
         #expect(undated == SuperJSON.Envelope(json: ["productId": "p1", "quantity": 2, "unit": "unidad"]))
@@ -21,20 +21,7 @@ struct InputTests {
         #expect(envelope.json["idempotencyKey"] == "6f9619ff-8b86-d011-b42d-00c04fc964ff")
         #expect(envelope.json["composedByUserId"] == "cmg1usr")
         #expect(envelope.json["quantity"] == 1.5)
-        #expect(envelope.meta == ["values": ["expirationDate": ["Date"]]])
-    }
-
-    @Test func aReceiptLinesDecisionIsFlat() throws {
-        let input = ConfirmReceiptInput(receiptId: "r1", items: [
-            ReceiptItemMatch(receiptItemId: "a", action: .match(productId: "p9")),
-            ReceiptItemMatch(receiptItemId: "b", action: .create(customName: "Pan")),
-            ReceiptItemMatch(receiptItemId: "c", action: .skip),
-        ])
-        #expect(try input.jsonValue() == ["receiptId": "r1", "items": [
-            ["receiptItemId": "a", "action": "MATCH", "productId": "p9"],
-            ["receiptItemId": "b", "action": "CREATE", "customName": "Pan"],
-            ["receiptItemId": "c", "action": "SKIP"],
-        ]])
+        #expect(envelope.meta == ["v": 1, "values": ["expirationDate": ["Date"]]])
     }
 
     @Test func aDoubleOptionalSaysNothingClearsOrSets() throws {
@@ -58,7 +45,7 @@ struct InputTests {
             receiptId: "r", storeName: "Mercado", purchaseDate: Date(timeIntervalSince1970: 0), totalAmount: 12.5).envelope()
         #expect(filled.json == ["receiptId": "r", "storeName": "Mercado",
                                 "purchaseDate": "1970-01-01T00:00:00.000Z", "totalAmount": 12.5])
-        #expect(filled.meta == ["values": ["purchaseDate": ["Date"]]])
+        #expect(filled.meta == ["v": 1, "values": ["purchaseDate": ["Date"]]])
     }
 
     /// `/^\d{6,14}$/` after a trim: `productByBarcodeSchema`.

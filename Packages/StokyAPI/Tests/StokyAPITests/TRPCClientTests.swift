@@ -52,7 +52,7 @@ struct TRPCRequestTests {
     @Test func aMutationWithoutInputPostsUndefined() async throws {
         let transport = ScriptedTransport(json: "null")
         #expect(try await transport.client.call(Procedures.Shopping.generateFromLowStock) == nil)
-        #expect(transport.requests.first?.bodyJSON == ["json": nil, "meta": ["values": ["undefined"]]])
+        #expect(transport.requests.first?.bodyJSON == ["json": nil, "meta": ["v": 1, "values": ["undefined"]]])
     }
 
     @Test func theQueuesEntryTagsItsDates() async throws {
@@ -61,8 +61,17 @@ struct TRPCRequestTests {
                                           dateKeys: ["expirationDate"])
         #expect(transport.requests.first?.bodyJSON == [
             "json": ["expirationDate": "2026-10-06T00:00:00.000Z", "note": nil],
-            "meta": ["values": ["expirationDate": ["Date"]]],
+            "meta": ["v": 1, "values": ["expirationDate": ["Date"]]],
         ])
+    }
+
+    @Test func theSameQuestionHasTheSameCacheKey() throws {
+        #expect(try Procedures.Shopping.getBuyList.cacheKey(NoInput()) == "shopping.getBuyList")
+        #expect(try Procedures.Inventory.getExpiredItems.cacheKey(ExpiredInput()) == "inventory.getExpiredItems {}")
+        for _ in 0..<20 {
+            #expect(try Procedures.Inventory.getStockOverview.cacheKey(StockOverviewInput(search: "pan", lowStock: true))
+                == #"inventory.getStockOverview {"direction":"asc","limit":20,"lowStock":true,"page":1,"search":"pan","sort":"name"}"#)
+        }
     }
 
     @Test func trailingSlashesAreDropped() {
@@ -135,6 +144,21 @@ struct TRPCResponseTests {
 
         let error = await #expect(throws: TRPCClientError.self) { try await transport.client.call(Procedures.Auth.me) }
         guard case .decoding("auth.me", _) = error else { Issue.record("\(String(describing: error))"); return }
+    }
+
+    /// The read cache writes the payload to disk and decodes it on every read.
+    @Test func aKeptPayloadDecodesToWhatTheCallGave() async throws {
+        let transport = ScriptedTransport(
+            json: #"[{"id":"i","name":"Pan","quantity":"1.5","unit":"kg","isChecked":false,"productId":"p","listId":"l","listName":"Casa","stock":"0","minStock":null}]"#,
+            values: #"{"0.quantity":[["custom","decimal"]],"0.stock":[["custom","decimal"]]}"#)
+        let payload = try await transport.client.payload(Procedures.Shopping.getBuyList)
+        let kept = try JSONValue.parse(payload.serialized())
+        #expect(try Procedures.Shopping.getBuyList.decode(kept) == [
+            BuyListRow(id: "i", name: "Pan", quantity: 1.5, unit: "kg", productId: "p", listId: "l", listName: "Casa", stock: 0),
+        ])
+
+        let error = #expect(throws: TRPCClientError.self) { try Procedures.Shopping.getBuyList.decode(["another version's"]) }
+        guard case .decoding("shopping.getBuyList", _) = error else { Issue.record("\(String(describing: error))"); return }
     }
 
     @Test func theTransportsOwnFailurePassesThrough() async {

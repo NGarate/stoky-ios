@@ -5,7 +5,7 @@ import Foundation
 /// Stoky's router is created with `transformer: superjson`, with Prisma's
 /// `Decimal` registered on it (`stoky/src/lib/superjson.ts`), so the wire never
 /// carries a bare JSON value: it carries
-/// `{"json": <value>, "meta": {"values": {<path>: [<tag>]}}}`. Three tags are
+/// `{"json": <value>, "meta": {"v": 1, "values": {<path>: [<tag>]}}}`. Three tags are
 /// understood:
 ///
 /// - `Date` — the value at the path is an ISO string. On an input the tag is
@@ -30,7 +30,7 @@ public enum SuperJSON {
 
         /// How superjson writes `undefined`: what a procedure without input,
         /// `z.void()` included, is given.
-        static let undefined = Envelope(json: .null, meta: ["values": ["undefined"]])
+        static let undefined = Envelope(json: .null, meta: ["v": 1, "values": ["undefined"]])
 
         public var asJSON: JSONValue {
             var members: [String: JSONValue] = ["json": json]
@@ -59,7 +59,7 @@ public enum SuperJSON {
         guard !present.isEmpty else { return Envelope(json: json) }
         var values: [String: JSONValue] = [:]
         for key in present { values[key] = ["Date"] }
-        return Envelope(json: json, meta: .object(["values": .object(values)]))
+        return Envelope(json: json, meta: ["v": 1, "values": .object(values)])
     }
 
     /// The value inside an envelope, its decimals as numbers. Refuses an

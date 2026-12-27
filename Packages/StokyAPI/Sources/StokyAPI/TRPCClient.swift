@@ -29,6 +29,26 @@ public struct Procedure<Input: TRPCInput, Output: Decodable & Sendable>: Sendabl
         self.path = path
         self.kind = kind
     }
+
+    /// The typed output of a `TRPCClient.payload`, fresh or kept. A kept one
+    /// that throws was written by another version of the app: ask again.
+    public func decode(_ payload: JSONValue) throws -> Output {
+        do {
+            // shortcut: the payload is read twice, 0.25 s for 100 products with all
+            // their nutrition data; decode from the tree if a list ever feels slow.
+            return try ISO8601.decoder().decode(Output.self, from: payload.serialized())
+        } catch {
+            throw TRPCClientError.decoding(path: path, underlying: error)
+        }
+    }
+
+    /// The same text for the same question: the path, and the input as it is
+    /// sent, its keys sorted. Two servers or two people asking it share it, so
+    /// the account belongs beside it.
+    public func cacheKey(_ input: Input) throws -> String {
+        let envelope = try input.envelope()
+        return envelope == .undefined ? path : path + " " + String(decoding: try envelope.json.serialized(), as: UTF8.self)
+    }
 }
 
 /// The error the server sent, in the shape tRPC's default formatter uses.
@@ -85,24 +105,31 @@ public struct TRPCClient: Sendable {
         self.authorizer = authorizer
     }
 
-    /// A `JSONValue` output is the payload as it was sent, decimals still the
-    /// exact strings the server wrote.
     public func call<I, O>(_ procedure: Procedure<I, O>, _ input: I) async throws -> O {
+        try procedure.decode(await payload(procedure, input))
+    }
+
+    public func call<O>(_ procedure: Procedure<NoInput, O>) async throws -> O {
+        try await call(procedure, NoInput())
+    }
+
+    /// What `procedure.decode` reads, for a cache to keep: decimals are numbers
+    /// already and the envelope is gone. When the output is itself a
+    /// `JSONValue` it is the payload as it was sent, decimals still the exact
+    /// strings the server wrote.
+    public func payload<I, O>(_ procedure: Procedure<I, O>, _ input: I) async throws -> JSONValue {
         let result = try await send(procedure.path, procedure.kind, input.envelope())
         do {
             let envelope = result["data"] ?? .null
             let json = try SuperJSON.unwrap(envelope)
-            if O.self == JSONValue.self, let raw = envelope["json"] as? O { return raw }
-            // shortcut: the payload is read twice, 0.25 s for 100 products with all
-            // their nutrition data; decode from the tree if a list ever feels slow.
-            return try ISO8601.decoder().decode(O.self, from: json.serialized())
+            return O.self == JSONValue.self ? envelope["json"] ?? .null : json
         } catch {
             throw TRPCClientError.decoding(path: procedure.path, underlying: error)
         }
     }
 
-    public func call<O>(_ procedure: Procedure<NoInput, O>) async throws -> O {
-        try await call(procedure, NoInput())
+    public func payload<O>(_ procedure: Procedure<NoInput, O>) async throws -> JSONValue {
+        try await payload(procedure, NoInput())
     }
 
     /// The untyped entry the write queue uses: a persisted op knows its path
