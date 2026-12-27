@@ -20,6 +20,9 @@ public final class Accounts {
     public enum SignOutError: Error {
         /// Nothing was removed. The session is still open on the server.
         case serverNotTold
+        /// Asked to send first, and something was not sent or was refused.
+        /// Nothing was removed and nobody was signed out.
+        case unsent
     }
 
     public private(set) var state = State.loading
@@ -32,19 +35,27 @@ public final class Accounts {
     @ObservationIgnored private let secrets: any SecretStore
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let userAgent: String
+    @ObservationIgnored private let root: URL
+    @ObservationIgnored private let timing: Timing
     @ObservationIgnored private let makeTransport: () -> any HTTPTransport
     @ObservationIgnored private lazy var signInTransport = makeTransport()
 
     private static let activeKey = "active"
     private static let installedKey = "installed"
 
-    /// - Parameter transport: called once for each account, and once for
-    ///   everything that happens before there is one.
+    /// - Parameters:
+    ///   - root: where each account keeps what it has not sent.
+    ///   - transport: called once for each account, and once for everything that
+    ///     happens before there is one.
     public init(secrets: any SecretStore, defaults: UserDefaults, userAgent: String,
+                root: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0],
+                timing: Timing = Timing(),
                 transport: @escaping () -> any HTTPTransport = { URLSession.stoky() }) {
         self.secrets = secrets
         self.defaults = defaults
         self.userAgent = userAgent
+        self.root = root
+        self.timing = timing
         makeTransport = transport
     }
 
@@ -101,8 +112,35 @@ public final class Accounts {
         }
     }
 
+    // MARK: Sending what is queued, of every account
+
+    /// On launch and on every return to the app.
+    public func send() { sessions.forEach { $0.outbox.start() } }
+
+    /// Each time the network comes, goes or changes.
+    public func network(isOnline: Bool) { sessions.forEach { $0.outbox.network(isOnline: isOnline) } }
+
+    /// When the app is left, for as long as iOS allows: waits out the undos
+    /// that are still open, and sends.
+    public func finishSending() async {
+        let sending = sessions.map { session in Task { await session.outbox.finish() } }
+        for each in sending { await each.value }
+    }
+
+    // MARK: Leaving
+
+    /// "Enviar y cerrar sesión". It goes on only when everything was sent: a
+    /// change refused on the way is one the person has not been told of.
+    public func sendAndSignOut(_ session: AccountSession) async throws {
+        let refused = session.queue.state.failed.count
+        await session.outbox.send()
+        let left = session.queue.state
+        guard left.pending.isEmpty, left.failed.count <= refused else { throw SignOutError.unsent }
+        try await signOut(session)
+    }
+
     /// Ends the session on the server, then removes all this device holds for
-    /// the account but its choice of starting screen. When the server cannot
+    /// the account, unsent changes included, but its choice of starting screen. When the server cannot
     /// be told it throws `serverNotTold` and removes nothing: the person
     /// decides, with `tellingServer: false`.
     public func signOut(_ session: AccountSession, tellingServer: Bool = true) async throws {
@@ -111,8 +149,9 @@ public final class Accounts {
             let ended = try? await BearerSignIn.signOut(session.client.server, token: session.account.token,
                                                         over: session.transport)
             guard ended == true else { throw SignOutError.serverNotTold }
+            session.ended()
         }
-        // The write queue's `purgeAll` goes here.
+        try session.queue.purgeAll()
         try secrets.remove(session.id)
         sessions.removeAll { $0.id == session.id }
         if active != nil { return }
@@ -120,7 +159,8 @@ public final class Accounts {
     }
 
     private func session(_ account: Account) -> AccountSession {
-        AccountSession(account, userAgent: userAgent, transport: makeTransport(), defaults: defaults) { [weak self] account in
+        AccountSession(account, userAgent: userAgent, transport: makeTransport(), defaults: defaults, root: root,
+                       timing: timing) { [weak self] account in
             // An answer that was on its way while the person signed out must not
             // put the token back.
             guard let self, sessions.contains(where: { $0.id == account.id }) else { return }

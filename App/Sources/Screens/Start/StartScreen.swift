@@ -9,6 +9,7 @@ struct StartScreenQuestion: View {
 
     var body: some View {
         PageScaffold(title: Messages.text("start.title"), width: .form) {
+            SyncBanner()
             PageHeader(title: Messages.text("start.title"), intro: Messages.text("start.intro"))
             StartScreenOptions(current: nil) { session.landingChoice = $0 }
             Text(Messages.text("start.changeLater")).font(.stokySmall).foregroundStyle(Color.stokyMutedForeground)

@@ -19,7 +19,19 @@ final class ScriptedServer: HTTPTransport {
     var signIn = Answer.signedIn("t1")
     var signOut = Answer(body: #"{"success":true}"#)
     var me = Answer.me(role: "MEMBER")
+    /// By procedure; one that is not here succeeds.
+    var answers: [String: Answer] = [:]
+    /// Holds the changes sent until it is opened.
+    var gate: Gate?
     private(set) var requests: [URLRequest] = []
+
+    /// The `id`, `productId` or `barcode` of each change that arrived.
+    var changes: [String] {
+        requests.filter { $0.httpMethod == "POST" }.compactMap { request in
+            let input = request.httpBody.flatMap { try? JSONValue.parse($0) }?["json"]
+            return (input?["id"] ?? input?["productId"] ?? input?["barcode"])?.stringValue
+        }
+    }
 
     func calls(to suffix: String) -> [URLRequest] { requests.filter { $0.url!.path.hasSuffix(suffix) } }
 
@@ -33,8 +45,11 @@ final class ScriptedServer: HTTPTransport {
             answer = signIn
         } else if path.hasSuffix("sign-out") {
             answer = signOut
-        } else {
+        } else if path.hasSuffix("auth.me") {
             answer = me
+        } else {
+            await gate?.pass()
+            answer = answers[request.url!.lastPathComponent] ?? .ok
         }
         if let code = answer.failure { throw URLError(code) }
         return (Data(answer.body.utf8), HTTPURLResponse(url: request.url!, statusCode: answer.status,
@@ -52,10 +67,18 @@ extension ScriptedServer.Answer {
         Self(status: status, headers: retryAfter.map { ["Retry-After": "\($0)"] } ?? [:], body: #"{"code":"\#(code)"}"#)
     }
 
-    static func me(role: String, name: String = "Noel") -> Self {
+    static let ok = Self(body: #"{"result":{"data":{"json":{"success":true}}}}"#)
+
+    static func refusal(_ status: Int, _ message: String = "no") -> Self {
+        Self(status: status, body: """
+        {"error":{"json":{"message":"\(message)","code":-32000,"data":{"code":"X","httpStatus":\(status)}}}}
+        """)
+    }
+
+    static func me(role: String, name: String = "Noel", duration: String = "long") -> Self {
         Self(body: """
         {"result":{"data":{"json":{"id":"u1","email":"noel@example.org","name":"\(name)","locale":"es",\
-        "snackbarDuration":"long","role":"\(role)","household":{"id":"h1","name":"Casa"},"twoFactorEnabled":false}}}}
+        "snackbarDuration":"\(duration)","role":"\(role)","household":{"id":"h1","name":"Casa"},"twoFactorEnabled":false}}}}
         """)
     }
 
@@ -83,24 +106,78 @@ final class MemorySecrets: SecretStore {
     func remove(_ key: String) throws { _ = try read(); items[key] = nil }
 }
 
+/// A clock that moves only when told to.
+@MainActor
+final class HandClock {
+    private(set) var now = Date(timeIntervalSince1970: 1_800_000_000)
+    /// The waits that have not ended.
+    private(set) var waits: [TimeInterval] = []
+
+    var timing: Timing {
+        var timing = Timing()
+        timing.now = { [self] in now }
+        timing.sleep = { [self] seconds in
+            let end = now + seconds
+            waits.append(seconds)
+            defer { waits.remove(at: waits.firstIndex(of: seconds)!) }
+            while now < end { try await Task.sleep(for: .milliseconds(1)) }
+        }
+        return timing
+    }
+
+    func advance(_ seconds: TimeInterval) async {
+        // What was just set begins to wait first.
+        await settle()
+        now += seconds
+        await settle()
+    }
+}
+
+/// Lets everything that can happen now happen. Turns and not one long wait: the
+/// other tests share the main actor, and what this waits for queues behind them
+/// as many times as it does.
+@MainActor
+func settle() async {
+    for _ in 0..<40 {
+        await Task.detached {}.value
+        try? await Task.sleep(for: .milliseconds(1))
+    }
+}
+
 /// One phone: what it keeps survives a relaunch of the app, `launch` is one.
 @MainActor
 final class SignInPhone {
     let secrets = MemorySecrets()
+    let clock = HandClock()
+    let root = FileManager.default.temporaryDirectory.appending(path: "stoky-\(UUID().uuidString)")
     let server = ScriptedServer()
     private(set) var transports = 0
     private let suite = "session-tests-\(UUID().uuidString)"
     var defaults: UserDefaults { UserDefaults(suiteName: suite)! }
 
-    deinit { UserDefaults.standard.removePersistentDomain(forName: suite) }
+    deinit {
+        UserDefaults.standard.removePersistentDomain(forName: suite)
+        try? FileManager.default.removeItem(at: root)
+    }
 
     func launch() -> Accounts {
-        let accounts = Accounts(secrets: secrets, defaults: defaults, userAgent: "Stoky/1.0 (iPhone; iOS 26.0)") { [self] in
+        let accounts = Accounts(secrets: secrets, defaults: defaults, userAgent: "Stoky/1.0 (iPhone; iOS 26.0)",
+                                root: root, timing: clock.timing) { [self] in
             transports += 1
             return server
         }
         accounts.load()
         return accounts
+    }
+
+    /// An account that is in and knows its household and role.
+    func session(role: String = "MEMBER") async throws -> AccountSession {
+        server.me = .me(role: role)
+        let accounts = launch()
+        await signIn(accounts)
+        let session = accounts.active!
+        try await session.refresh()
+        return session
     }
 
     /// Through the form, as a person does it.
@@ -117,4 +194,22 @@ final class SignInPhone {
         await flow.signIn()
         return flow
     }
+}
+
+@MainActor
+extension AccountSession {
+    @discardableResult
+    func tick(_ item: String, undo: Bool = true) -> UUID? {
+        write(Procedures.Shopping.updateItem, UpdateShoppingItemInput(id: item, isChecked: true),
+              "offline.tickedOff", ["name": .string(item)], undo: undo)
+    }
+
+    @discardableResult
+    func consume(_ product: String, _ quantity: Double = 1) -> UUID? {
+        write(Procedures.Inventory.consumeStock, ConsumeStockInput(productId: product, quantity: quantity, unit: "L"),
+              "offline.usedUp", ["quantity": .number(quantity), "unit": "L", "name": .string(product)], undo: false)
+    }
+
+    var pending: [String] { queue.pendingNames }
+    var failed: [String] { queue.failedNames }
 }

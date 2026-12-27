@@ -12,7 +12,12 @@ public final class AccountSession: Identifiable {
     public nonisolated let id: String
     public nonisolated let client: TRPCClient
 
-    private(set) var account: Account
+    /// What this account has not sent yet. Screens read it; they write with
+    /// `write`.
+    public let queue: WriteQueue
+    public let notices: Notices
+
+    private(set) var account: Account { didSet { notices.duration = snackbarDuration } }
     /// The server has ended the session. Nothing on the device is discarded:
     /// the person signs in again and goes on.
     public private(set) var needsSignIn = false
@@ -21,13 +26,14 @@ public final class AccountSession: Identifiable {
         didSet { defaults.set(landingChoice?.rawValue, forKey: Self.landingKey(id)) }
     }
 
+    @ObservationIgnored let outbox: Outbox
     @ObservationIgnored let transport: any HTTPTransport
     @ObservationIgnored private let token: SessionToken
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let save: (Account) throws -> Void
 
-    init(_ account: Account, userAgent: String, transport: any HTTPTransport, defaults: UserDefaults,
-         save: @escaping (Account) throws -> Void) {
+    init(_ account: Account, userAgent: String, transport: any HTTPTransport, defaults: UserDefaults, root: URL,
+         timing: Timing, save: @escaping (Account) throws -> Void) {
         id = account.id
         self.account = account
         self.transport = transport
@@ -37,6 +43,15 @@ public final class AccountSession: Identifiable {
         client = TRPCClient(server: ServerConfiguration(baseURL: account.server, userAgent: userAgent),
                             transport: transport, authorizer: token)
         landingChoice = defaults.string(forKey: Self.landingKey(id)).flatMap(LandingScreen.init(rawValue:))
+        queue = WriteQueue(client: client, userId: account.user.id, householdId: account.me?.household?.id ?? "",
+                           root: root, now: timing.now)
+        outbox = Outbox(queue, timing: timing)
+        notices = Notices(timing: timing)
+        notices.duration = snackbarDuration
+        outbox.onReport = { [weak self] report in
+            if report.needsSignIn { self?.needsSignIn = true }
+            if report.sent > 0 { self?.serverChanged() }
+        }
     }
 
     private static func landingKey(_ id: String) -> String { "landing \(id)" }
@@ -55,6 +70,8 @@ public final class AccountSession: Identifiable {
 
     public func permission(_ tier: Tier) -> Permission { tier.permission(for: me?.role) }
 
+    private var snackbarDuration: SnackbarDuration { me?.snackbarDuration ?? .default }
+
     /// Asks the server for `me` again. After changing something it holds, too:
     /// the household's name, how long notices last.
     public func refresh() async throws {
@@ -66,6 +83,11 @@ public final class AccountSession: Identifiable {
         }
         // Not kept is not lost: the next launch asks again.
         try? save(account)
+        if let household = me?.household?.id {
+            queue.setHousehold(household)
+            // What was waiting only to know the household.
+            outbox.added()
+        }
     }
 
     /// Every error a call of this account's throws comes through here: a 401
@@ -78,6 +100,76 @@ public final class AccountSession: Identifiable {
         self.account = account
         token.value = account.token
         needsSignIn = false
+        queue.signedIn()
+        outbox.start()
+    }
+
+    /// The server was told that this session is over, so it is not told twice.
+    func ended() { needsSignIn = true }
+
+    /// The server holds something this device has not read: queued changes that
+    /// landed, or a count just corrected.
+    func serverChanged() {
+        // THE CACHE REFETCHES HERE.
+    }
+}
+
+// MARK: Writing without waiting for the server
+
+extension AccountSession {
+    /// Whether to offer a queued write: not to a role known to be refused.
+    public func mayWrite<Input, Output>(_ procedure: Procedure<Replayed<Input>, Output>) -> Bool {
+        Tier(queued: procedure.path).permission(for: me?.role) != .refused
+    }
+
+    /// Queues a change, shows it with an undo, and sends it once the undo has
+    /// gone. The label is a sentence of the web's (`offline.usedUp`) and its
+    /// values, amounts and units as they are stored.
+    /// - Parameter undo: false sends it at once and shows nothing.
+    /// - Returns: nil when there is no room for it, which the banner says.
+    @discardableResult
+    public func write<Input, Output>(
+        _ procedure: Procedure<Replayed<Input>, Output>, _ input: Input,
+        _ label: String, _ values: [String: JSONValue] = [:], undo: Bool = true
+    ) -> UUID? {
+        guard mayWrite(procedure),
+              let id = try? queue.enqueue(procedure, input, labelKey: label, labelValues: values,
+                                          hold: undo ? snackbarDuration.undoHold : 0) else { return nil }
+        if undo {
+            notices.held(.web(label, values), id, for: queue.holdRemaining(id)) { [weak self] in
+                self?.cancel(id) ?? false
+            }
+        }
+        outbox.added()
+        return id
+    }
+
+    /// Takes back a change that has not been sent, as removing a row that was
+    /// just added does. False when it is on its way.
+    @discardableResult
+    public func cancel(_ id: UUID) -> Bool {
+        guard queue.cancel(id) else { return false }
+        notices.withdraw(id)
+        // It may have been what the ones behind were waiting for.
+        outbox.start()
+        return true
+    }
+
+    /// "Enviar ahora".
+    public func sendNow() { outbox.start() }
+
+    public func retry(_ change: FailedOperation) {
+        queue.retry(change.id)
+        outbox.start()
+    }
+
+    /// - Parameter named: the change's label in words, for the sentence that
+    ///   offers it back.
+    public func discard(_ change: FailedOperation, named label: String) {
+        guard let gone = queue.discard(change.id) else { return }
+        notices.done(.web("offline.discarded", ["label": .string(label)]), for: snackbarDuration.undoHold) { [queue] in
+            queue.restore(gone)
+        }
     }
 }
 

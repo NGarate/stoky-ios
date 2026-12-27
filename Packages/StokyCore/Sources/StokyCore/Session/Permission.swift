@@ -14,6 +14,12 @@ public enum Permission: Sendable {
 public enum Tier: Sendable {
     case household, write, admin
 
+    /// Of the six procedures the queue takes, the two that KITCHEN may use.
+    init(queued path: String) {
+        let household = [Procedures.Inventory.consumeStock.path, Procedures.Shopping.addItem.path]
+        self = household.contains(path) ? .household : .write
+    }
+
     public func permission(for role: HouseholdRole?) -> Permission {
         if self == .household { return .allowed }
         guard let role else { return .unknown }
