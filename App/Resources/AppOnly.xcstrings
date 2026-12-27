@@ -154,6 +154,23 @@
         }
       }
     },
+    "scan.codeInvalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un código de barras tiene entre 6 y 14 cifras, sin letras."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A barcode has 6 to 14 digits and no letters."
+          }
+        }
+      }
+    },
     "setup.address": {
       "extractionState": "manual",
       "localizations": {
