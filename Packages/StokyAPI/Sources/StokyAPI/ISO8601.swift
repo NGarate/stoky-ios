@@ -2,33 +2,22 @@ import Foundation
 
 /// The one date format on the wire.
 ///
-/// Prisma hands tRPC `Date` objects and superjson serialises them with
-/// `toISOString()`: always UTC, always three fractional digits. Our encoder
-/// writes the same shape so the server's canonical request hash for a
-/// replayed mutation (`stoky/src/server/trpc/replay.ts`) sees the same bytes
-/// whether the op was composed on the web or here. The decoder is lenient
-/// about the fraction because nothing guarantees a future server keeps it.
+/// superjson serialises a `Date` with `toISOString()`: always UTC, always
+/// three fractional digits. The encoder writes the same shape. The decoder is
+/// lenient about the fraction because nothing guarantees a future server
+/// keeps it.
 public enum ISO8601 {
-    nonisolated(unsafe) private static let withFraction: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        formatter.timeZone = TimeZone(identifier: "UTC")
-        return formatter
-    }()
-
-    nonisolated(unsafe) private static let withoutFraction: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        formatter.timeZone = TimeZone(identifier: "UTC")
-        return formatter
-    }()
+    private static let withFraction = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    private static let withoutFraction = Date.ISO8601FormatStyle()
 
     public static func string(_ date: Date) -> String {
-        withFraction.string(from: date)
+        // The style cuts at the millisecond and most of them sit a hair under
+        // themselves in a `Double`; half of one more turns the cut into rounding.
+        (date + 0.0005).formatted(withFraction)
     }
 
     public static func date(_ string: String) -> Date? {
-        withFraction.date(from: string) ?? withoutFraction.date(from: string)
+        (try? withFraction.parse(string)) ?? (try? withoutFraction.parse(string))
     }
 
     /// A `JSONDecoder` set up for Stoky responses.

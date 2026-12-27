@@ -1,53 +1,84 @@
 import SwiftUI
+import StokyCore
 
-/// Colour tokens, by the names `globals.css` gives them.
-///
-/// Values are the web's light and dark blocks, transcribed once here until
-/// `scripts/sync-tokens.ts` (PLAN Phase 2) generates an asset catalogue from
-/// the CSS so the two cannot drift. Every pair below has a row in the web's
-/// `check-contrast.ts`; a token added here without one there is a token
-/// nothing audits.
-extension Color {
-    static let stokyBackground = Color(light: 0xF4F6F4, dark: 0x0F1714)
-    static let stokyCard = Color(light: 0xFFFFFF, dark: 0x16211C)
-    static let stokyForeground = Color(light: 0x12201A, dark: 0xE6EEE9)
-    static let stokyMutedForeground = Color(light: 0x3D4E46, dark: 0xA3B3AB)
-    static let stokyPrimary = Color(light: 0x0E4F42, dark: 0x8DDCC5)
-    static let stokyPrimaryForeground = Color(light: 0xFFFFFF, dark: 0x062A22)
-    static let stokyDestructive = Color(light: 0x8A1220, dark: 0xF5A8A8)
-    static let stokyBorder = Color(light: 0xC9D3CD, dark: 0x2A3A33)
-
-    // States: always paired with a word in the UI, never colour alone.
-    static let stokyOk = Color(light: 0xDCEDE4, dark: 0x113D2E)
-    static let stokyOkForeground = Color(light: 0x0B4A32, dark: 0x9FE3C8)
-    static let stokyWarn = Color(light: 0xFBEBD2, dark: 0x4A3410)
-    static let stokyWarnForeground = Color(light: 0x6A4300, dark: 0xF4D28C)
-    static let stokyDanger = Color(light: 0xFBE3E3, dark: 0x4A1A1E)
-    static let stokyDangerForeground = Color(light: 0x8A1220, dark: 0xF5A8A8)
-    static let stokyNeutral = Color(light: 0xEAEEEB, dark: 0x22302A)
-    static let stokyNeutralForeground = Color(light: 0x12201A, dark: 0xE6EEE9)
-
-    init(light: UInt32, dark: UInt32) {
-        self.init(uiColor: UIColor { traits in
-            UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
-        })
-    }
-}
-
-extension UIColor {
-    convenience init(hex: UInt32) {
-        self.init(
-            red: CGFloat((hex >> 16) & 0xFF) / 255,
-            green: CGFloat((hex >> 8) & 0xFF) / 255,
-            blue: CGFloat(hex & 0xFF) / 255,
-            alpha: 1)
-    }
-}
-
-/// Sizes the primitives guarantee. 48 pt is the web's floor (above HIG's
-/// 44); nothing outside `DesignSystem/` restates it.
-enum Metrics {
+/// Sizes, spacing and radii, by what they are for. Colours are generated
+/// (`ColorTokens.swift`); nothing outside `DesignSystem/` restates either.
+nonisolated enum Metrics {
+    /// The web's floor for anything a thumb presses, above Apple's 44. Always
+    /// a minimum, never a fixed height: text grows.
     static let minimumTarget: CGFloat = 48
-    static let rowSpacing: CGFloat = 12
-    static let cornerRadius: CGFloat = 12
+    static let largeTarget: CGFloat = 56
+    static let touchRow: CGFloat = 64
+
+    static let badgeRadius: CGFloat = 4
+    static let controlRadius: CGFloat = 6
+    static let cardRadius: CGFloat = 8
+    /// The kitchen's cards.
+    static let touchCardRadius: CGFloat = 12
+    static let primaryActionRadius: CGFloat = 16
+}
+
+/// The steps of the web's 4 px scale its screens use.
+nonisolated enum Spacing {
+    static let xs: CGFloat = 4
+    static let s: CGFloat = 8
+    static let m: CGFloat = 12
+    static let l: CGFloat = 16
+    static let xl: CGFloat = 24
+}
+
+/// The web's type scale as text styles, so Dynamic Type works. The comment is
+/// the web's size; a screen never asks for a size of its own.
+nonisolated extension Font {
+    /// 24 bold.
+    static let stokyPageTitle = Font.title2.bold()
+    /// 20 bold.
+    static let stokyDialogTitle = Font.title3.bold()
+    /// 18 semibold.
+    static let stokySectionTitle = Font.headline
+    /// 16.
+    static let stokyBody = Font.body
+    /// 16 medium.
+    static let stokyBodyMedium = Font.body.weight(.medium)
+    /// 14: row details, hints, controls.
+    static let stokySmall = Font.subheadline
+    /// 14 medium: buttons, badges, labels.
+    static let stokySmallMedium = Font.subheadline.weight(.medium)
+}
+
+/// How far away it is read from (`DECISIONS.md` SCREENS there).
+nonisolated enum Density {
+    /// Inicio and the expiry blocks.
+    case compact
+    case `default`
+    /// The kitchen and the list being shopped: larger, and rows of 64.
+    case touch
+
+    var pageTitle: Font { self == .touch ? .largeTitle.bold() : .stokyPageTitle }
+    var rowTitle: Font { self == .touch ? .title3.weight(.medium) : .stokyBodyMedium }
+    var badge: Font { self == .touch ? .title3.weight(.medium) : .stokySmallMedium }
+    var rowDetail: Font { self == .touch ? .stokyBody : .stokySmall }
+    var emptyTitle: Font { self == .touch ? .title2.weight(.semibold) : .stokySectionTitle }
+    var emptyBody: Font { self == .touch ? .title3 : .stokyBody }
+}
+
+/// The pair a state wears. Never the only carrier: the word is always there.
+extension Tone {
+    var fill: Color {
+        switch self {
+        case .neutral: .stokyMuted
+        case .ok: .stokyOk
+        case .warn: .stokyWarn
+        case .danger: .stokyDanger
+        }
+    }
+
+    var ink: Color {
+        switch self {
+        case .neutral: .stokyMutedForeground
+        case .ok: .stokyOkForeground
+        case .warn: .stokyWarnForeground
+        case .danger: .stokyDangerForeground
+        }
+    }
 }

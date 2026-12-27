@@ -1,0 +1,15 @@
+{
+  "body": {
+    "twoFactorMethods": [
+      "totp"
+    ],
+    "twoFactorRedirect": true
+  },
+  "headers": {
+    "cache-control": "<redacted>",
+    "content-type": "<redacted>",
+    "set-cookie": "<redacted>",
+    "x-stoky-two-factor": "<redacted>"
+  },
+  "status": 200
+}

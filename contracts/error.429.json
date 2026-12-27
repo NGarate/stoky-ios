@@ -1,0 +1,16 @@
+{
+  "error": {
+    "json": {
+      "code": -32029,
+      "data": {
+        "code": "TOO_MANY_REQUESTS",
+        "httpStatus": 429,
+        "path": "auth.register"
+      },
+      "message": "Too many registrations from this address. Try again in a little while."
+    }
+  },
+  "headers": {
+    "retry-after": "3600"
+  }
+}

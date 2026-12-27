@@ -3,48 +3,12 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// Where a Stoky server is and how this app identifies itself to it.
-public struct ServerConfiguration: Hashable, Sendable {
-    /// The origin the operator published, e.g. `https://stoky.example.org`.
-    /// Never ends in a slash; `/api/trpc` and `/api/auth` hang off it.
-    public var baseURL: URL
-    public var userAgent: String
-
-    public init(baseURL: URL, userAgent: String = "Stoky-iOS") {
-        var normalized = baseURL.absoluteString
-        while normalized.hasSuffix("/") { normalized.removeLast() }
-        self.baseURL = URL(string: normalized) ?? baseURL
-        self.userAgent = userAgent
-    }
-
-    public var trpcEndpoint: URL { baseURL.appendingPathComponent("api/trpc") }
-    public var authEndpoint: URL { baseURL.appendingPathComponent("api/auth") }
-    public var healthEndpoint: URL { baseURL.appendingPathComponent("api/health") }
-}
-
-/// Something that performs an HTTP request. `URLSession` in the app; a
-/// scripted double in tests.
-public protocol HTTPTransport: Sendable {
-    func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse)
-}
-
-extension URLSession: HTTPTransport {
-    public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
-        let (data, response) = try await data(for: request)
-        guard let http = response as? HTTPURLResponse else {
-            throw TRPCClientError.notHTTP
-        }
-        return (data, http)
-    }
-}
-
-/// Supplies the headers that prove who is calling. Today that is nothing
-/// (the session rides in the cookie jar); the bearer-token design in
-/// `docs/PLAN.md` slots in here without touching the client.
+/// Supplies the headers that prove who is calling.
 public protocol RequestAuthorizer: Sendable {
     func authorizationHeaders() async -> [String: String]
 }
 
+/// For what is called before anybody has signed in.
 public struct NoAuthorizer: RequestAuthorizer {
     public init() {}
     public func authorizationHeaders() async -> [String: String] { [:] }
@@ -65,6 +29,26 @@ public struct Procedure<Input: TRPCInput, Output: Decodable & Sendable>: Sendabl
         self.path = path
         self.kind = kind
     }
+
+    /// The typed output of a `TRPCClient.payload`, fresh or kept. A kept one
+    /// that throws was written by another version of the app: ask again.
+    public func decode(_ payload: JSONValue) throws -> Output {
+        do {
+            // shortcut: the payload is read twice, 0.25 s for 100 products when lists
+            // still carried nutrition data; decode from the tree if one ever feels slow.
+            return try ISO8601.decoder().decode(Output.self, from: payload.serialized())
+        } catch {
+            throw TRPCClientError.decoding(path: path, underlying: error)
+        }
+    }
+
+    /// The same text for the same question: the path, and the input as it is
+    /// sent, its keys sorted. Two servers or two people asking it share it, so
+    /// the account belongs beside it.
+    public func cacheKey(_ input: Input) throws -> String {
+        let envelope = try input.envelope()
+        return envelope == .undefined ? path : path + " " + String(decoding: try envelope.json.serialized(), as: UTF8.self)
+    }
 }
 
 /// The error the server sent, in the shape tRPC's default formatter uses.
@@ -73,6 +57,7 @@ public struct Procedure<Input: TRPCInput, Output: Decodable & Sendable>: Sendabl
 public struct TRPCError: Error, Equatable, Sendable {
     public var code: String
     public var httpStatus: Int
+    /// An English transport string. Matched on, never shown.
     public var message: String
     public var path: String?
     /// `Retry-After` in seconds when the server throttled the call.
@@ -87,18 +72,17 @@ public struct TRPCError: Error, Equatable, Sendable {
     }
 }
 
+/// What a call throws besides the transport's own `URLError`.
 public enum TRPCClientError: Error, Sendable {
-    /// The transport returned something that is not HTTP.
-    case notHTTP
-    /// The server answered, but not with a tRPC envelope we could read.
-    /// Carries the status so the queue can still classify it.
-    case unreadableResponse(status: Int, body: String)
-    /// The server refused or failed the call.
+    /// Stoky refused or failed the call: a verdict.
     case server(TRPCError)
-    /// The envelope was fine and the payload was not what the model expected.
-    case decoding(path: String, underlying: Error)
-    /// The payload used a superjson transform this client does not revive.
-    case transform(SuperJSON.Failure)
+    /// Something answered and it was not tRPC: a captive portal's 200, a
+    /// proxy's 502, the route's own plain-text 403, 413 or 415. Says nothing
+    /// about whether the call was applied.
+    case notTRPC(status: Int, body: String)
+    /// The call **succeeded** and its payload was not what the model expected:
+    /// a `DecodingError`, or a `SuperJSON.Failure`.
+    case decoding(path: String, underlying: any Error)
 }
 
 /// A tRPC 11 client that speaks the non-batched HTTP wire format.
@@ -111,64 +95,64 @@ public enum TRPCClientError: Error, Sendable {
 /// than carrying a second wire format.
 public struct TRPCClient: Sendable {
     public let server: ServerConfiguration
-    let transport: HTTPTransport
-    let authorizer: RequestAuthorizer
-    let timeout: TimeInterval
+    let transport: any HTTPTransport
+    let authorizer: any RequestAuthorizer
 
-    /// 15 seconds, the same as the web queue's per-operation abort.
-    public init(
-        server: ServerConfiguration,
-        transport: HTTPTransport,
-        authorizer: RequestAuthorizer = NoAuthorizer(),
-        timeout: TimeInterval = 15
-    ) {
+    public init(server: ServerConfiguration, transport: any HTTPTransport,
+                authorizer: any RequestAuthorizer = NoAuthorizer()) {
         self.server = server
         self.transport = transport
         self.authorizer = authorizer
-        self.timeout = timeout
     }
 
     public func call<I, O>(_ procedure: Procedure<I, O>, _ input: I) async throws -> O {
-        let request = try await makeRequest(procedure.path, procedure.kind, envelope: input.envelope())
-        let (data, response) = try await transport.send(request)
-        let json = try Self.unwrap(data: data, response: response, path: procedure.path)
-        do {
-            return try ISO8601.decoder().decode(O.self, from: json.serialized())
-        } catch {
-            throw TRPCClientError.decoding(path: procedure.path, underlying: error)
-        }
+        try procedure.decode(await payload(procedure, input))
     }
 
     public func call<O>(_ procedure: Procedure<NoInput, O>) async throws -> O {
         try await call(procedure, NoInput())
     }
 
-    /// The untyped entry the write queue uses: a persisted op knows its path
-    /// and its input as a `JSONValue`, not as a Swift type.
-    public func mutate(path: String, json: JSONValue, dateKeys: Set<String>) async throws -> JSONValue {
-        let envelope = SuperJSON.envelope(json: json, dateKeys: dateKeys)
-        let request = try await makeRequest(path, .mutation, envelope: envelope)
-        let (data, response) = try await transport.send(request)
-        return try Self.unwrap(data: data, response: response, path: path)
+    /// What `procedure.decode` reads, for a cache to keep: decimals are numbers
+    /// already and the envelope is gone. When the output is itself a
+    /// `JSONValue` it is the payload as it was sent, decimals still the exact
+    /// strings the server wrote.
+    public func payload<I, O>(_ procedure: Procedure<I, O>, _ input: I) async throws -> JSONValue {
+        let result = try await send(procedure.path, procedure.kind, input.envelope())
+        do {
+            let envelope = result["data"] ?? .null
+            let json = try SuperJSON.unwrap(envelope)
+            return O.self == JSONValue.self ? envelope["json"] ?? .null : json
+        } catch {
+            throw TRPCClientError.decoding(path: procedure.path, underlying: error)
+        }
     }
 
-    // MARK: Requests
+    public func payload<O>(_ procedure: Procedure<NoInput, O>) async throws -> JSONValue {
+        try await payload(procedure, NoInput())
+    }
 
-    func makeRequest(_ path: String, _ kind: ProcedureKind, envelope: SuperJSON.Envelope) async throws -> URLRequest {
-        var request: URLRequest
-        switch kind {
-        case .query:
-            request = URLRequest(url: try Self.queryURL(server.trpcEndpoint, path: path, envelope: envelope))
-            request.httpMethod = "GET"
-        case .mutation:
-            request = URLRequest(url: server.trpcEndpoint.appendingPathComponent(path))
-            request.httpMethod = "POST"
-            request.httpBody = try envelope.asJSON.serialized()
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    /// The untyped entry the write queue uses: a persisted op knows its path
+    /// and its input as a `JSONValue`, not as a Swift type.
+    ///
+    /// Returning means applied. The payload is not looked at: a queue that
+    /// could fail to read a success would send the change again for ever.
+    public func mutate(path: String, json: JSONValue, dateKeys: Set<String>) async throws {
+        _ = try await send(path, .mutation, SuperJSON.envelope(json: json, dateKeys: dateKeys))
+    }
+
+    /// The `result` of a call that succeeded.
+    private func send(_ path: String, _ kind: ProcedureKind, _ envelope: SuperJSON.Envelope) async throws -> JSONValue {
+        let (data, response) = try await transport.send(makeRequest(path, kind, envelope))
+        return try Self.result(of: data, response, path: path)
+    }
+
+    func makeRequest(_ path: String, _ kind: ProcedureKind, _ envelope: SuperJSON.Envelope) async throws -> URLRequest {
+        var request = switch kind {
+        case .query: server.request(try queryURL(path, envelope))
+        case .mutation: server.request(server.trpcEndpoint.appendingPathComponent(path),
+                                       body: try envelope.asJSON.serialized())
         }
-        request.timeoutInterval = timeout
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue(server.userAgent, forHTTPHeaderField: "User-Agent")
         // Never read by the server; it tells an operator's access log which
         // client wrote a line, as the web's `react` and `queue` sources do.
         request.setValue("ios", forHTTPHeaderField: "x-trpc-source")
@@ -178,61 +162,43 @@ public struct TRPCClient: Sendable {
         return request
     }
 
-    /// `GET /api/trpc/<path>?input=<urlencoded envelope>`. A `NoInput` call
-    /// omits the parameter: tRPC treats a missing `input` as `undefined`.
-    static func queryURL(_ endpoint: URL, path: String, envelope: SuperJSON.Envelope) throws -> URL {
-        var components = URLComponents(url: endpoint.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
-        if case .object(let members) = envelope.json, members.isEmpty, envelope.meta == nil {
-            return components.url!
+    /// `GET /api/trpc/<path>?input=<urlencoded envelope>`. tRPC reads a missing
+    /// `input` as `undefined`.
+    private func queryURL(_ path: String, _ envelope: SuperJSON.Envelope) throws -> URL {
+        var components = URLComponents(
+            url: server.trpcEndpoint.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        if envelope != .undefined {
+            let raw = String(decoding: try envelope.asJSON.serialized(), as: UTF8.self)
+            components.queryItems = [URLQueryItem(name: "input", value: raw)]
+            // `URLComponents` leaves `+` alone, which a server reads as a space.
+            components.percentEncodedQuery = components.percentEncodedQuery?
+                .replacingOccurrences(of: "+", with: "%2B")
         }
-        let raw = String(decoding: try envelope.asJSON.serialized(), as: UTF8.self)
-        components.queryItems = [URLQueryItem(name: "input", value: raw)]
-        // `URLComponents` leaves `+` and `&` inside a value alone where a
-        // server would misread them; encode them by hand.
-        components.percentEncodedQuery = components.percentEncodedQuery?
-            .replacingOccurrences(of: "+", with: "%2B")
         return components.url!
     }
 
-    // MARK: Responses
-
-    static func unwrap(data: Data, response: HTTPURLResponse, path: String) throws -> JSONValue {
-        let body: JSONValue
-        do {
-            body = try JSONValue.parse(data)
-        } catch {
-            throw TRPCClientError.unreadableResponse(
-                status: response.statusCode,
-                body: String(decoding: data.prefix(512), as: UTF8.self))
+    /// The envelope decides, not the status: a 2xx with a `result` is a
+    /// success, a tRPC `error` is a verdict, anything else is no answer.
+    static func result(of data: Data, _ response: HTTPURLResponse, path: String) throws -> JSONValue {
+        let status = response.statusCode
+        if let body = try? JSONValue.parse(data) {
+            if (200..<300).contains(status), let result = body["result"] { return result }
+            if let error = body["error"]?["json"], let httpStatus = error["data"]?["httpStatus"]?.numberValue {
+                throw TRPCClientError.server(TRPCError(
+                    code: error["data"]?["code"]?.stringValue ?? "UNKNOWN",
+                    httpStatus: Int(httpStatus),
+                    message: error["message"]?.stringValue ?? "",
+                    path: error["data"]?["path"]?.stringValue ?? path,
+                    retryAfter: response.retryAfter))
+            }
         }
-
-        if let error = body["error"] {
-            throw TRPCClientError.server(try parseError(error, response: response, path: path))
-        }
-
-        guard let data = body["result"]?["data"] else {
-            throw TRPCClientError.unreadableResponse(
-                status: response.statusCode,
-                body: String(decoding: data.prefix(512), as: UTF8.self))
-        }
-        do {
-            return try SuperJSON.unwrap(data)
-        } catch let failure as SuperJSON.Failure {
-            throw TRPCClientError.transform(failure)
-        }
+        throw TRPCClientError.notTRPC(status: status, body: String(decoding: data.prefix(512), as: UTF8.self))
     }
+}
 
-    /// The error envelope is transformed too: `{"error":{"json":{...}}}`.
-    static func parseError(_ error: JSONValue, response: HTTPURLResponse, path: String) throws -> TRPCError {
-        let shape = error["json"] ?? error
-        let data = shape["data"]
-        let status = data?["httpStatus"]?.numberValue.map(Int.init) ?? response.statusCode
-        let retryAfter = response.value(forHTTPHeaderField: "Retry-After").flatMap { Int($0) }
-        return TRPCError(
-            code: data?["code"]?.stringValue ?? "UNKNOWN",
-            httpStatus: status,
-            message: shape["message"]?.stringValue ?? "",
-            path: data?["path"]?.stringValue ?? path,
-            retryAfter: retryAfter)
+extension HTTPURLResponse {
+    /// `Retry-After` in seconds; the server never sends the date form.
+    var retryAfter: Int? {
+        value(forHTTPHeaderField: "Retry-After").flatMap { Int($0) }
     }
 }

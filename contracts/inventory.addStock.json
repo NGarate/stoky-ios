@@ -1,0 +1,80 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "batchId": null,
+        "createdAt": "2026-12-27T18:02:04.528Z",
+        "createdBy": "cfixture00000000000000001",
+        "expirationDate": "2030-01-01T10:00:00.000Z",
+        "id": "cfixture00000000000000041",
+        "location": {
+          "householdId": "cfixture00000000000000002",
+          "id": "cfixture00000000000000014",
+          "name": "Nevera",
+          "parentId": "cfixture00000000000000015"
+        },
+        "locationId": "cfixture00000000000000014",
+        "note": "Oferta",
+        "operationType": "PURCHASE",
+        "product": {
+          "barcode": "8480000100000",
+          "brand": "Hacendado",
+          "category": "Lácteos",
+          "createdAt": "2026-01-02T10:00:00.000Z",
+          "defaultUnit": "l",
+          "householdId": "cfixture00000000000000002",
+          "id": "cfixture00000000000000007",
+          "imageUrl": "https://example.com/leche.jpg",
+          "minStock": "2.5",
+          "name": "Leche entera",
+          "openFoodFactsData": {
+            "nova_group": 1,
+            "nutriscore_grade": "b",
+            "product_name": "Leche entera"
+          },
+          "updatedAt": "2026-01-03T10:00:00.000Z"
+        },
+        "productId": "cfixture00000000000000007",
+        "quantity": "1",
+        "receiptItemId": null,
+        "remaining": "1",
+        "unit": "l"
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "createdAt": [
+            "Date"
+          ],
+          "expirationDate": [
+            "Date"
+          ],
+          "product.createdAt": [
+            "Date"
+          ],
+          "product.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "product.updatedAt": [
+            "Date"
+          ],
+          "quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "remaining": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

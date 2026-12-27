@@ -1,0 +1,26 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "createdAt": "2026-04-02T10:00:00.000Z",
+        "id": "cfixture00000000000000021",
+        "items": [],
+        "printedArticles": null,
+        "purchaseDate": null,
+        "status": "PROCESSING",
+        "store": null,
+        "storeId": null,
+        "ticketQuad": null,
+        "totalAmount": null
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "createdAt": [
+            "Date"
+          ]
+        }
+      }
+    }
+  }
+}

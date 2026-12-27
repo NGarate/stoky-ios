@@ -1,0 +1,12 @@
+{
+  "body": {
+    "code": "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE",
+    "message": "Too many attempts. Please request a new code."
+  },
+  "headers": {
+    "cache-control": "<redacted>",
+    "content-type": "<redacted>",
+    "set-cookie": "<redacted>"
+  },
+  "status": 400
+}

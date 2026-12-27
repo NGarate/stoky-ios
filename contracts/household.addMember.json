@@ -1,0 +1,12 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "email": "vega@example.com",
+        "id": "cfixture00000000000000055",
+        "name": "Vega",
+        "role": "MEMBER"
+      }
+    }
+  }
+}

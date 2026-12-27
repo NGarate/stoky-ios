@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import StokyCore
 
@@ -38,5 +39,22 @@ final class UnitsAndStockTests: XCTestCase {
         XCTAssertEqual(Stock.State.empty.tone, .danger)
         XCTAssertEqual(Stock.State.low.tone, .warn)
         XCTAssertEqual(Stock.State.ok.tone, .ok)
+    }
+
+    /// `ExpiryStatus.test.tsx`: today is not expired, it is the last good day.
+    func testExpiryTone() {
+        XCTAssertEqual([-30, -1, 0, 3, 4].map(Expiry.tone), [.danger, .danger, .warn, .warn, .neutral])
+    }
+
+    func testDaysUntilExpiryAreMadridsCalendarDays() throws {
+        func date(_ text: String) throws -> Date { try XCTUnwrap(ISO8601DateFormatter().date(from: text)) }
+        let sixth = try date("2026-10-06T00:00:00Z")
+        // Madrid is two hours ahead: 22:30 on the 5th is already the 6th there.
+        XCTAssertEqual(Expiry.daysUntil(sixth, now: try date("2026-10-05T21:30:00Z")), 1)
+        XCTAssertEqual(Expiry.daysUntil(sixth, now: try date("2026-10-05T22:30:00Z")), 0)
+        XCTAssertEqual(Expiry.daysUntil(sixth, now: try date("2026-10-06T21:59:00Z")), 0)
+        XCTAssertEqual(Expiry.daysUntil(sixth, now: try date("2026-10-06T22:00:00Z")), -1)
+        // Over the change of clocks, 25 October.
+        XCTAssertEqual(Expiry.daysUntil(try date("2026-11-01T00:00:00Z"), now: try date("2026-10-20T10:00:00Z")), 12)
     }
 }

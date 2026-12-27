@@ -1,0 +1,18 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "nextCursor": null,
+        "products": []
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "nextCursor": [
+            "undefined"
+          ]
+        }
+      }
+    }
+  }
+}

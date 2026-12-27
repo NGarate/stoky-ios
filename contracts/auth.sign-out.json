@@ -1,0 +1,11 @@
+{
+  "body": {
+    "success": true
+  },
+  "headers": {
+    "cache-control": "<redacted>",
+    "content-type": "<redacted>",
+    "set-cookie": "<redacted>"
+  },
+  "status": 200
+}

@@ -1,0 +1,9 @@
+{
+  "json": {
+    "expectedStock": 2.25,
+    "productId": "cfixture00000000000000007",
+    "quantity": 1.5,
+    "reason": "Recuento",
+    "unit": "l"
+  }
+}

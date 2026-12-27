@@ -1,0 +1,12 @@
+{
+  "body": {
+    "code": "TOO_MANY_WRONG_CODES",
+    "message": "Too many wrong codes for this account"
+  },
+  "headers": {
+    "cache-control": "<redacted>",
+    "content-type": "<redacted>",
+    "retry-after": "86400"
+  },
+  "status": 429
+}

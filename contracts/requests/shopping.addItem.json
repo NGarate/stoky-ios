@@ -1,0 +1,11 @@
+{
+  "json": {
+    "composedByUserId": "cfixture00000000000000001",
+    "idempotencyKey": "00000000-0000-4000-8000-000000000001",
+    "productId": "cfixture00000000000000008",
+    "quantity": 0.5,
+    "shoppingListId": "cfixture00000000000000033",
+    "storeId": "cfixture00000000000000010",
+    "unit": "kg"
+  }
+}

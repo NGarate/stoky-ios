@@ -1,16 +1,33 @@
 import Foundation
 import Security
+import StokyCore
 
-/// The one place secrets are written. Items are `AfterFirstUnlock` so a
-/// background refresh can read the token while the phone is locked in a
-/// pocket, and `ThisDeviceOnly` so a backup restored to another phone does
-/// not carry the household's credentials with it.
-enum Keychain {
+/// The one place secrets are written. Items are `AfterFirstUnlock` so a change
+/// can still be sent while the phone locks in a pocket, and `ThisDeviceOnly` so
+/// a backup restored to another phone does not carry the household's
+/// credentials with it.
+struct Keychain: SecretStore {
     enum Failure: Error { case status(OSStatus) }
 
-    private static let service = "es.accn.stoky"
+    private let service = "es.accn.stoky"
 
-    static func set(_ data: Data, for key: String) throws {
+    func keys() throws -> [String] {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecReturnAttributes as String: true,
+            kSecMatchLimit as String: kSecMatchLimitAll,
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        switch status {
+        case errSecSuccess: return (result as? [[String: Any]] ?? []).compactMap { $0[kSecAttrAccount as String] as? String }
+        case errSecItemNotFound: return []
+        default: throw Failure.status(status)
+        }
+    }
+
+    func set(_ data: Data, for key: String) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -30,7 +47,7 @@ enum Keychain {
         }
     }
 
-    static func get(_ key: String) throws -> Data? {
+    func get(_ key: String) throws -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -47,7 +64,7 @@ enum Keychain {
         }
     }
 
-    static func remove(_ key: String) throws {
+    func remove(_ key: String) throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

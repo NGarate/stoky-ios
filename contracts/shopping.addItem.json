@@ -1,0 +1,53 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "checkedAt": null,
+        "id": "cfixture00000000000000040",
+        "isChecked": false,
+        "product": {
+          "barcode": null,
+          "brand": null,
+          "category": "Verdura",
+          "createdAt": "2026-01-02T10:00:00.000Z",
+          "defaultUnit": "kg",
+          "householdId": "cfixture00000000000000002",
+          "id": "cfixture00000000000000008",
+          "imageUrl": null,
+          "minStock": "1",
+          "name": "Tomate",
+          "openFoodFactsData": null,
+          "updatedAt": "2026-01-03T10:00:00.000Z"
+        },
+        "productId": "cfixture00000000000000008",
+        "quantity": "0.5",
+        "shoppingListId": "cfixture00000000000000033",
+        "storeId": "cfixture00000000000000010",
+        "unit": "kg"
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "product.createdAt": [
+            "Date"
+          ],
+          "product.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "product.updatedAt": [
+            "Date"
+          ],
+          "quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

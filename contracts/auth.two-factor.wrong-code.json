@@ -1,0 +1,11 @@
+{
+  "body": {
+    "code": "INVALID_CODE",
+    "message": "Invalid code"
+  },
+  "headers": {
+    "cache-control": "<redacted>",
+    "content-type": "<redacted>"
+  },
+  "status": 401
+}

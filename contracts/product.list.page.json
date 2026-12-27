@@ -1,0 +1,42 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "nextCursor": "cfixture00000000000000007",
+        "products": [
+          {
+            "barcode": null,
+            "brand": null,
+            "category": null,
+            "createdAt": "2026-01-02T10:00:00.000Z",
+            "defaultUnit": "unit",
+            "householdId": "cfixture00000000000000002",
+            "id": "cfixture00000000000000006",
+            "imageUrl": null,
+            "minStock": null,
+            "name": "Garbanzos",
+            "totalStock": "4",
+            "updatedAt": "2026-01-03T10:00:00.000Z"
+          }
+        ]
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "products.0.createdAt": [
+            "Date"
+          ],
+          "products.0.totalStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "products.0.updatedAt": [
+            "Date"
+          ]
+        }
+      }
+    }
+  }
+}

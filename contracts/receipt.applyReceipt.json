@@ -1,0 +1,11 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "priceRecordsCreated": 3,
+        "stockEntriesCreated": 3,
+        "success": true
+      }
+    }
+  }
+}

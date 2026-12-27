@@ -1,20 +1,39 @@
+import StokyAPI
+import StokyCore
 import SwiftUI
 
-/// The app. One scene, one root, the account store injected at the top.
-///
-/// Phase 2 of `docs/PLAN.md` fills this in: background task registration,
-/// the GRDB-backed queue, reachability-driven drains. What is here now is the
-/// shape the rest hangs from, and it has not been compiled: this repository
-/// has no Mac in its loop yet (see `docs/STATUS.md`).
 @main
 struct StokyApp: App {
-    @State private var accounts = AccountStore()
+    @State private var accounts = Accounts(
+        secrets: Keychain(),
+        defaults: .standard,
+        userAgent: ServerConfiguration.userAgent(
+            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0",
+            model: UIDevice.current.model,
+            osVersion: UIDevice.current.systemVersion))
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(accounts)
                 .tint(Color.stokyPrimary)
+        }
+    }
+}
+
+/// `THEME_MODES` in `stoky/src/lib/theme.ts`. A property of the screen being
+/// looked at, so it is the device's and not the account's:
+/// `@AppStorage(ThemeMode.key) private var theme = ThemeMode.system`.
+nonisolated enum ThemeMode: String, CaseIterable {
+    case system, light, dark
+
+    static let key = "theme"
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
         }
     }
 }

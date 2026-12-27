@@ -1,0 +1,19 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "children": [],
+        "householdId": "cfixture00000000000000002",
+        "id": "cfixture00000000000000052",
+        "name": "Cajón de verduras",
+        "parent": {
+          "householdId": "cfixture00000000000000002",
+          "id": "cfixture00000000000000015",
+          "name": "Cocina",
+          "parentId": null
+        },
+        "parentId": "cfixture00000000000000015"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "json": {
+    "purchaseDate": "2026-04-01T10:00:00.000Z",
+    "receiptId": "cfixture00000000000000022",
+    "storeId": "cfixture00000000000000012",
+    "totalAmount": 5.35
+  },
+  "meta": {
+    "v": 1,
+    "values": {
+      "purchaseDate": [
+        "Date"
+      ]
+    }
+  }
+}

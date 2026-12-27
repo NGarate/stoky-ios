@@ -1,0 +1,13 @@
+// Every build setting this project chooses, for every target and
+// configuration. What differs between Debug and Release is XcodeGen's preset;
+// the app's bundle identifier is in project.yml because it is one target's.
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+SWIFT_VERSION = 6.0
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+CODE_SIGN_STYLE = Automatic
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+// The owner's DEVELOPMENT_TEAM goes in this untracked file.
+#include? "Local.xcconfig"

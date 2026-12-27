@@ -1,0 +1,8 @@
+{
+  "json": {
+    "direction": "asc",
+    "limit": 20,
+    "page": 1,
+    "sort": "name"
+  }
+}

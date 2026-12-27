@@ -1,0 +1,13 @@
+{
+  "error": {
+    "json": {
+      "code": -32003,
+      "data": {
+        "code": "FORBIDDEN",
+        "httpStatus": 403,
+        "path": "auth.register"
+      },
+      "message": "Registration is closed on this instance. Ask a household admin to add you"
+    }
+  }
+}

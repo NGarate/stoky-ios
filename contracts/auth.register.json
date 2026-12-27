@@ -1,0 +1,14 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "success": true,
+        "user": {
+          "email": "olivia@example.com",
+          "id": "cfixture00000000000000001",
+          "name": "Olivia"
+        }
+      }
+    }
+  }
+}

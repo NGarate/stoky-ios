@@ -1,0 +1,55 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "entries": [
+          {
+            "batchId": null,
+            "createdAt": "2026-02-04T10:00:00.000Z",
+            "createdBy": "cfixture00000000000000001",
+            "expirationDate": "2026-12-24T18:02:03.911Z",
+            "id": "cfixture00000000000000013",
+            "location": {
+              "householdId": "cfixture00000000000000002",
+              "id": "cfixture00000000000000014",
+              "name": "Nevera",
+              "parentId": "cfixture00000000000000015"
+            },
+            "locationId": "cfixture00000000000000014",
+            "note": "Recuento",
+            "operationType": "ADJUST",
+            "productId": "cfixture00000000000000007",
+            "quantity": "1",
+            "receiptItemId": null,
+            "remaining": "1",
+            "unit": "l"
+          }
+        ],
+        "nextCursor": "cfixture00000000000000016"
+      },
+      "meta": {
+        "v": 1,
+        "values": {
+          "entries.0.createdAt": [
+            "Date"
+          ],
+          "entries.0.expirationDate": [
+            "Date"
+          ],
+          "entries.0.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "entries.0.remaining": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

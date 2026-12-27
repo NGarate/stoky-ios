@@ -1,0 +1,353 @@
+{
+  "result": {
+    "data": {
+      "json": {
+        "items": [
+          {
+            "id": "cfixture00000000000000027",
+            "matchConfidence": 1,
+            "matchStatus": "USER_CONFIRMED",
+            "matchedProduct": {
+              "barcode": null,
+              "brand": null,
+              "category": "Verdura",
+              "createdAt": "2026-01-02T10:00:00.000Z",
+              "defaultUnit": "kg",
+              "householdId": "cfixture00000000000000002",
+              "id": "cfixture00000000000000008",
+              "imageUrl": null,
+              "minStock": "1",
+              "name": "Tomate",
+              "openFoodFactsData": null,
+              "updatedAt": "2026-01-03T10:00:00.000Z"
+            },
+            "matchedProductId": "cfixture00000000000000008",
+            "parsedName": "Tomate",
+            "parsedPrice": "2.8",
+            "parsedQuantity": "1",
+            "priceRecord": {
+              "currency": "EUR",
+              "id": "cfixture00000000000000019",
+              "price": "2.8",
+              "product": {
+                "barcode": null,
+                "brand": null,
+                "category": "Verdura",
+                "createdAt": "2026-01-02T10:00:00.000Z",
+                "defaultUnit": "kg",
+                "householdId": "cfixture00000000000000002",
+                "id": "cfixture00000000000000008",
+                "imageUrl": null,
+                "minStock": "1",
+                "name": "Tomate",
+                "openFoodFactsData": null,
+                "updatedAt": "2026-01-03T10:00:00.000Z"
+              },
+              "productId": "cfixture00000000000000008",
+              "quantity": "1",
+              "receiptId": "cfixture00000000000000020",
+              "recordedAt": "2026-03-15T10:00:00.000Z",
+              "store": {
+                "address": "Calle Mayor 1",
+                "householdId": "cfixture00000000000000002",
+                "id": "cfixture00000000000000012",
+                "name": "Mercadona"
+              },
+              "storeId": "cfixture00000000000000012",
+              "unit": "kg"
+            },
+            "rawText": "TOMATE 2,80",
+            "receiptId": "cfixture00000000000000020",
+            "stockEntry": {
+              "batchId": null,
+              "createdAt": "2026-03-15T10:00:00.000Z",
+              "createdBy": "cfixture00000000000000001",
+              "expirationDate": null,
+              "id": "cfixture00000000000000028",
+              "locationId": null,
+              "note": null,
+              "operationType": "PURCHASE",
+              "product": {
+                "barcode": null,
+                "brand": null,
+                "category": "Verdura",
+                "createdAt": "2026-01-02T10:00:00.000Z",
+                "defaultUnit": "kg",
+                "householdId": "cfixture00000000000000002",
+                "id": "cfixture00000000000000008",
+                "imageUrl": null,
+                "minStock": "1",
+                "name": "Tomate",
+                "openFoodFactsData": null,
+                "updatedAt": "2026-01-03T10:00:00.000Z"
+              },
+              "productId": "cfixture00000000000000008",
+              "quantity": "1",
+              "receiptItemId": "cfixture00000000000000027",
+              "remaining": "0",
+              "unit": "kg"
+            }
+          },
+          {
+            "id": "cfixture00000000000000029",
+            "matchConfidence": null,
+            "matchStatus": "USER_CREATED",
+            "matchedProduct": {
+              "barcode": null,
+              "brand": null,
+              "category": null,
+              "createdAt": "2026-01-02T10:00:00.000Z",
+              "defaultUnit": "unit",
+              "householdId": "cfixture00000000000000002",
+              "id": "cfixture00000000000000006",
+              "imageUrl": null,
+              "minStock": null,
+              "name": "Garbanzos",
+              "openFoodFactsData": null,
+              "updatedAt": "2026-01-03T10:00:00.000Z"
+            },
+            "matchedProductId": "cfixture00000000000000006",
+            "parsedName": "Garbanzos",
+            "parsedPrice": null,
+            "parsedQuantity": null,
+            "priceRecord": null,
+            "rawText": "GARBANZOS",
+            "receiptId": "cfixture00000000000000020",
+            "stockEntry": null
+          }
+        ],
+        "itemsAdded": 1,
+        "linesNotApplied": 1,
+        "pricesRecorded": 1,
+        "receipt": {
+          "_count": {
+            "items": 3
+          },
+          "createdAt": "2026-03-15T10:00:00.000Z",
+          "id": "cfixture00000000000000020",
+          "items": [
+            {
+              "id": "cfixture00000000000000027",
+              "matchConfidence": 1,
+              "matchStatus": "USER_CONFIRMED",
+              "matchedProduct": {
+                "barcode": null,
+                "brand": null,
+                "category": "Verdura",
+                "createdAt": "2026-01-02T10:00:00.000Z",
+                "defaultUnit": "kg",
+                "householdId": "cfixture00000000000000002",
+                "id": "cfixture00000000000000008",
+                "imageUrl": null,
+                "minStock": "1",
+                "name": "Tomate",
+                "openFoodFactsData": null,
+                "updatedAt": "2026-01-03T10:00:00.000Z"
+              },
+              "matchedProductId": "cfixture00000000000000008",
+              "parsedName": "Tomate",
+              "parsedPrice": "2.8",
+              "parsedQuantity": "1",
+              "rawText": "TOMATE 2,80",
+              "receiptId": "cfixture00000000000000020"
+            },
+            {
+              "id": "cfixture00000000000000029",
+              "matchConfidence": null,
+              "matchStatus": "USER_CREATED",
+              "matchedProduct": {
+                "barcode": null,
+                "brand": null,
+                "category": null,
+                "createdAt": "2026-01-02T10:00:00.000Z",
+                "defaultUnit": "unit",
+                "householdId": "cfixture00000000000000002",
+                "id": "cfixture00000000000000006",
+                "imageUrl": null,
+                "minStock": null,
+                "name": "Garbanzos",
+                "openFoodFactsData": null,
+                "updatedAt": "2026-01-03T10:00:00.000Z"
+              },
+              "matchedProductId": "cfixture00000000000000006",
+              "parsedName": "Garbanzos",
+              "parsedPrice": null,
+              "parsedQuantity": null,
+              "rawText": "GARBANZOS",
+              "receiptId": "cfixture00000000000000020"
+            }
+          ],
+          "purchaseDate": "2026-03-15T10:00:00.000Z",
+          "status": "APPLIED",
+          "store": {
+            "id": "cfixture00000000000000012",
+            "name": "Mercadona"
+          },
+          "storeId": "cfixture00000000000000012",
+          "totalAmount": "2.8"
+        },
+        "totalAmount": "2.8"
+      },
+      "meta": {
+        "referentialEqualities": {
+          "items.0.matchedProduct": [
+            "receipt.items.0.matchedProduct"
+          ],
+          "items.0.parsedPrice": [
+            "receipt.items.0.parsedPrice"
+          ],
+          "items.0.parsedQuantity": [
+            "receipt.items.0.parsedQuantity"
+          ],
+          "items.1.matchedProduct": [
+            "receipt.items.1.matchedProduct"
+          ],
+          "totalAmount": [
+            "receipt.totalAmount"
+          ]
+        },
+        "v": 1,
+        "values": {
+          "items.0.matchedProduct.createdAt": [
+            "Date"
+          ],
+          "items.0.matchedProduct.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.matchedProduct.updatedAt": [
+            "Date"
+          ],
+          "items.0.parsedPrice": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.parsedQuantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.priceRecord.price": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.priceRecord.product.createdAt": [
+            "Date"
+          ],
+          "items.0.priceRecord.product.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.priceRecord.product.updatedAt": [
+            "Date"
+          ],
+          "items.0.priceRecord.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.priceRecord.recordedAt": [
+            "Date"
+          ],
+          "items.0.stockEntry.createdAt": [
+            "Date"
+          ],
+          "items.0.stockEntry.product.createdAt": [
+            "Date"
+          ],
+          "items.0.stockEntry.product.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.stockEntry.product.updatedAt": [
+            "Date"
+          ],
+          "items.0.stockEntry.quantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.0.stockEntry.remaining": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "items.1.matchedProduct.createdAt": [
+            "Date"
+          ],
+          "items.1.matchedProduct.updatedAt": [
+            "Date"
+          ],
+          "items.1.priceRecord": [
+            "undefined"
+          ],
+          "items.1.stockEntry": [
+            "undefined"
+          ],
+          "receipt.createdAt": [
+            "Date"
+          ],
+          "receipt.items.0.matchedProduct.createdAt": [
+            "Date"
+          ],
+          "receipt.items.0.matchedProduct.minStock": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "receipt.items.0.matchedProduct.updatedAt": [
+            "Date"
+          ],
+          "receipt.items.0.parsedPrice": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "receipt.items.0.parsedQuantity": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "receipt.items.1.matchedProduct.createdAt": [
+            "Date"
+          ],
+          "receipt.items.1.matchedProduct.updatedAt": [
+            "Date"
+          ],
+          "receipt.purchaseDate": [
+            "Date"
+          ],
+          "receipt.totalAmount": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ],
+          "totalAmount": [
+            [
+              "custom",
+              "decimal"
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

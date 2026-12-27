@@ -5,15 +5,22 @@ import Foundation
 /// `dateKeys` names the top-level keys whose Zod schema is `z.date()`, so the
 /// superjson envelope can tag them. Leaving a key out is the bug that makes
 /// the server answer `400 Expected date, received string`, which is why every
-/// input type in `Inputs.swift` states its keys next to the schema it mirrors.
+/// input type states its keys next to the schema it mirrors.
+///
+/// **`nil` omits a key; it does not send `null`.** A field the server clears on
+/// an explicit `null` is a double optional: leave it `nil` to say nothing about
+/// it, `.some(nil)` to clear it. Passing a variable that is already optional
+/// does the second when it is `nil`, which is what a form's value means.
 public protocol TRPCInput: Encodable, Sendable {
     static var dateKeys: Set<String> { get }
+    func envelope() throws -> SuperJSON.Envelope
 }
 
 public extension TRPCInput {
     static var dateKeys: Set<String> { [] }
 
-    /// The input as the server will see it, before the envelope.
+    /// The input as the server will see it, before the envelope. What the
+    /// write queue persists.
     func jsonValue() throws -> JSONValue {
         try JSONValue.parse(ISO8601.encoder().encode(self))
     }
@@ -23,9 +30,11 @@ public extension TRPCInput {
     }
 }
 
-/// For procedures declared without `.input(...)`.
+/// For procedures declared without `.input(...)`, or with `z.void()`, which
+/// refuses `{}`.
 public struct NoInput: TRPCInput {
     public init() {}
+    public func envelope() -> SuperJSON.Envelope { .undefined }
 }
 
 /// `replayable` from `stoky/src/lib/validations/idempotency.ts`.
@@ -40,8 +49,7 @@ public struct Replayable: Codable, Hashable, Sendable {
     public var composedByUserId: String
 
     public init(idempotencyKey: UUID, composedByUserId: String) {
-        // Zod's `.uuid()` accepts either case; lower case keeps the bytes the
-        // server hashes identical to what the web sends.
+        // The server compares the key as text, so one spelling: the web's.
         self.idempotencyKey = idempotencyKey.uuidString.lowercased()
         self.composedByUserId = composedByUserId
     }
@@ -60,17 +68,8 @@ public struct Replayed<Base: TRPCInput>: TRPCInput {
 
     public static var dateKeys: Set<String> { Base.dateKeys }
 
-    public func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: any Encoder) throws {
         try base.encode(to: encoder)
-        var container = encoder.container(keyedBy: Replayable.CodingKeys.self)
-        try container.encode(replay.idempotencyKey, forKey: .idempotencyKey)
-        try container.encode(replay.composedByUserId, forKey: .composedByUserId)
-    }
-}
-
-extension Replayable {
-    enum CodingKeys: String, CodingKey {
-        case idempotencyKey
-        case composedByUserId
+        try replay.encode(to: encoder)
     }
 }

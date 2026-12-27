@@ -1,1 +1,0 @@
-{"error":{"json":{"message":"Not signed in","code":-32001,"data":{"code":"UNAUTHORIZED","httpStatus":401,"path":"auth.me"}}}}
