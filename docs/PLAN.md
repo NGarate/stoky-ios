@@ -150,7 +150,7 @@ nothing signals that reading has ended, so `getStatus` is polled.
 - **Captured contracts:** `contracts/` is what `stoky`'s own handler answered, and the
   packages must read all of it. **Weekly,** a job captures again from `master` there and
   fails when a shape differs.
-- **Screenshots of every screen** (light, dark, largest text), on demand, without
+- **Screenshots of every screen** (light, dark, largest text), by that same job, without
   baselines: nobody here can otherwise see the app.
 - **A real phone** for the camera, the Keychain, file protection and VoiceOver. No
   runner shows those, so none is called done from CI.

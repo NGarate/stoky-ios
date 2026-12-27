@@ -14,14 +14,15 @@ where one reads it.
 | `StokyAPI` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyAPI swift:6.4 swift test` | Linux; CI on every push | 44 tests in 8 suites pass |
 | `StokyCore` tests | `docker run --rm -v "$PWD":/work -w /work/Packages/StokyCore swift:6.4 swift test` | Linux; CI on every push | 475 tests in 54 suites and 12 XCTest pass |
 | `App/` parses | `docker run --rm -v "$PWD":/work -w /work swift:6.4 sh -c "find App -name '*.swift' -print0 \| xargs -0 swiftc -frontend -parse"` | Linux; CI on every push | Passes. Syntax only: it finds no type error |
-| App builds, simulator tests | `xcodegen generate`, then `xcodebuild test -project Stoky.xcodeproj -scheme Stoky -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' CODE_SIGNING_ALLOWED=NO` | macOS runner; CI on pull requests that touch the app | 13 tests in 3 suites pass; run 52050839023 at `82c9438` |
+| App builds, simulator tests | `xcodegen generate`, then `xcodebuild test -project Stoky.xcodeproj -scheme Stoky -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' CODE_SIGNING_ALLOWED=NO` | macOS runner; CI on pull requests that touch the app | 15 tests in 5 suites pass; run 52053256935 at `4615a05` |
+| Pictures of every screen | `gh run download <run> -n screens -D <folder>`, for a week after the run | drawn by the same job | The 27 screens and four more views in light, in dark, whole and at the largest text; run 52053256935 |
 | Server's shapes | `bun scripts/capture-contracts.ts --check` | Linux with Docker; weekly workflow | 89 fixtures have the shapes of `stoky` `c6bbb235` |
 | Colours are the web's | `bun scripts/sync-tokens.ts --check` | by hand | 39 colours match `c6bbb235` |
 | Strings are the web's | `bun scripts/sync-messages.ts && git diff --exit-code App/Resources/Localizable.xcstrings` | by hand | 1171 keys, no difference from `c6bbb235` |
 
 CI is `.github/workflows/ci.yml`. A package that runs no tests fails it, and so
-does any command in a pipe. The last green run is
-52050839023 (`gh run view 52050839023`).
+does any command in a pipe. The last green run read
+for this page is 52053256935 (`gh run view 52053256935`).
 
 Which breakages were seen to turn which tests red is in the commit messages
 (`git log`).
@@ -41,19 +42,30 @@ Which breakages were seen to turn which tests red is in the commit messages
 
 ## What the macOS runner has shown
 
-`gh run view 52050839023 --log`, at `82c9438`: Xcode 27.2 compiled and linked the
+`gh run view 52053256935 --log`, at `4615a05`: Xcode 27.2 compiled and linked the
 app with all 27 screens, warnings as errors, and its tests ran on an iPhone 17 simulator with iOS 27.2. They resolve real
 strings, every colour in both themes and every symbol from the built bundle.
+
+- **Every screen, drawn.** `App/Tests/ScreenTests.swift` draws each of the 27 in
+  the app's own tabs with the answers of `contracts/`, and also the form's second
+  step, consuming beside adding, the first-launch question and the account sheet.
+  A crash, a question that no capture answers or a blank page fails it. An error
+  shown where data should be does not: there is no baseline, somebody has to look
+  at the pictures. They were looked at on 2026-12-27 against the web's source, not
+  against the web running.
+- **The queue on iOS.** `App/Tests/QueueTests.swift` queues a change with the
+  app's storage in the simulator's Application Support, launches again over it
+  and finds the change. The process is the same one; a killed writer is tested on
+  Linux only.
 
 It has not shown:
 
 - **iOS 26.** The app is compiled for a deployment target of 26.0. The runner's
   simulator is iOS 27.2, so nothing has run on iOS 26.
-- **Any screen.** The simulator tests open none: the 27 screens compile, and
-  what they decide is tested in `StokyCore` on Linux. There is no screenshot
-  test, and nobody has seen the app beside the web.
-- **The queue on iOS.** Its tests, including a killed writer and a reopened file,
-  run on Linux; no simulator test enqueues a change and finds it again.
+- **The app in use.** Nothing is tapped or typed. The sheets but the account's,
+  the edit forms, the snackbar, the sync banner, the menus, the offline and
+  most empty states have not been drawn, nor has any screen in English or on an iPad.
+- **The camera.** Scanning and uploading are drawn as on a phone without one.
 
 ## What nothing has shown
 
