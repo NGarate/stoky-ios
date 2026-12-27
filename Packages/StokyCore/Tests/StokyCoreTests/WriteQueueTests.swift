@@ -213,7 +213,7 @@ final class WriteQueueTests: XCTestCase {
         XCTAssertEqual(Classify.outcome(of: refusal(409), path: "shopping.addItem"), .permanent)
         XCTAssertEqual(Classify.outcome(of: refusal(404), path: "product.resolveScan"), .review)
         XCTAssertEqual(Classify.outcome(of: refusal(404), path: "shopping.removeItem"), .permanent)
-        XCTAssertEqual(Classify.outcome(of: TRPCClientError.unreadableResponse(status: 502, body: ""), path: "x"), .transient)
+        XCTAssertEqual(Classify.outcome(of: TRPCClientError.notTRPC(status: 502, body: ""), path: "x"), .transient)
     }
 }
 

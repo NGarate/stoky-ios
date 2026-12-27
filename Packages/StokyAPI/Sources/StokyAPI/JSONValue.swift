@@ -21,11 +21,6 @@ public enum JSONValue: Hashable, Sendable {
         return nil
     }
 
-    public subscript(index: Int) -> JSONValue? {
-        if case .array(let items) = self, items.indices.contains(index) { return items[index] }
-        return nil
-    }
-
     public var stringValue: String? {
         if case .string(let value) = self { return value }
         return nil
@@ -37,48 +32,31 @@ public enum JSONValue: Hashable, Sendable {
     }
 
     public var isNull: Bool { self == .null }
-
-    /// Walks a superjson path such as `products.0.stockEntries`.
-    public func value(atPath path: String) -> JSONValue? {
-        var current: JSONValue = self
-        for segment in path.split(separator: ".", omittingEmptySubsequences: false) {
-            let key = String(segment)
-            switch current {
-            case .object(let members):
-                guard let next = members[key] else { return nil }
-                current = next
-            case .array(let items):
-                guard let index = Int(key), items.indices.contains(index) else { return nil }
-                current = items[index]
-            default:
-                return nil
-            }
-        }
-        return current
-    }
 }
 
 extension JSONValue: Codable {
-    public init(from decoder: Decoder) throws {
+    public init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()
+        // Numbers first and containers last: each wrong guess is a thrown error,
+        // and an Open Food Facts payload is hundreds of numbers a product.
         if container.decodeNil() {
             self = .null
-        } else if let value = try? container.decode(Bool.self) {
-            self = .bool(value)
         } else if let value = try? container.decode(Double.self) {
             self = .number(value)
         } else if let value = try? container.decode(String.self) {
             self = .string(value)
-        } else if let value = try? container.decode([JSONValue].self) {
-            self = .array(value)
+        } else if let value = try? container.decode(Bool.self) {
+            self = .bool(value)
         } else if let value = try? container.decode([String: JSONValue].self) {
             self = .object(value)
+        } else if let value = try? container.decode([JSONValue].self) {
+            self = .array(value)
         } else {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Not a JSON value")
         }
     }
 
-    public func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: any Encoder) throws {
         var container = encoder.singleValueContainer()
         switch self {
         case .null: try container.encodeNil()
@@ -107,9 +85,7 @@ extension JSONValue: ExpressibleByStringLiteral, ExpressibleByBooleanLiteral,
 }
 
 extension JSONValue {
-    /// Serialises with sorted keys so two equal trees give equal bytes — the
-    /// server hashes replayed inputs canonically, and a test wants to compare
-    /// what we would have sent.
+    /// Serialises with sorted keys, so two equal trees give equal bytes.
     public func serialized() throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]

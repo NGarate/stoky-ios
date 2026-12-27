@@ -33,7 +33,6 @@ public enum Classify {
     public static func httpStatus(of error: Error) -> Int? {
         switch error {
         case let TRPCClientError.server(trpc): return trpc.httpStatus
-        case let TRPCClientError.unreadableResponse(status, _): return status
         default: return nil
         }
     }
