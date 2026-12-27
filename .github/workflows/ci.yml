@@ -70,6 +70,9 @@ jobs:
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Build and test
+        env:
+          # xcodebuild hands it to the tests as SCREENS_DIR.
+          TEST_RUNNER_SCREENS_DIR: ${{ runner.temp }}/screens
         run: |
           xcodebuild test \
             -project Stoky.xcodeproj \
@@ -77,3 +80,10 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 \
             | xcbeautify --renderer github-actions --preserve-unbeautified
+      - name: Keep the pictures of the screens
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          retention-days: 7

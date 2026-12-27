@@ -11,42 +11,52 @@ nonisolated enum AppTab: Hashable, Sendable {
 /// same for every role. Cocina and Configuración are behind the avatar and
 /// open inside whichever tab the person is on.
 struct MainTabs: View {
-    private let landing: LandingScreen
+    private let opensAt: AppTab
+    private let path: [Route]
     @State private var tab: AppTab
     @Environment(AccountSession.self) private var session
 
     /// Only the first `landing` counts: choosing another in Configuración is
     /// for the next launch, and moves nobody now.
     init(landing: LandingScreen) {
-        self.landing = landing
-        tab = landing == .shopping ? .shopping : .dashboard
+        self.init(opensAt: landing == .shopping ? .shopping : .dashboard, path: landing == .kitchen ? [.kitchen] : [])
+    }
+
+    init(opensAt: AppTab, path: [Route]) {
+        self.opensAt = opensAt
+        self.path = path
+        tab = opensAt
     }
 
     var body: some View {
         TabView(selection: $tab) {
             Tab(value: AppTab.dashboard) {
-                TabStack(root: .dashboard, path: landing == .kitchen ? [.kitchen] : [], isOpen: tab == .dashboard)
+                stack(.dashboard, root: .dashboard)
             } label: {
                 label("navigation.dashboard", .house)
             }
             Tab(value: AppTab.shopping) {
-                TabStack(root: .shopping, isOpen: tab == .shopping)
+                stack(.shopping, root: .shopping)
             } label: {
                 label("navigation.shoppingShort", .shoppingCart)
             }
             Tab(value: AppTab.inventory) {
-                TabStack(root: .inventory(), isOpen: tab == .inventory)
+                stack(.inventory, root: .inventory())
             } label: {
                 label("navigation.inventory", .package)
             }
             Tab(value: AppTab.receipts) {
-                TabStack(root: .receipts, isOpen: tab == .receipts)
+                stack(.receipts, root: .receipts)
             } label: {
                 label("navigation.receipts", .receipt)
             }
         }
         // Once, here: the banner that says it is drawn by every screen.
         .onChange(of: session.spokenSync) { announceSync() }
+    }
+
+    private func stack(_ its: AppTab, root: Route) -> some View {
+        TabStack(root: root, path: its == opensAt ? path : [], isOpen: tab == its)
     }
 
     /// What needs a person interrupts; the rest may go unheard.
