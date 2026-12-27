@@ -1,0 +1,15 @@
+# From a commit of stoky that is not on its master yet. The rest is from COMMIT.
+fa7e3c034b4d298977ff22d3e0956503470359f8
+auth.sign-in.two-factor.json
+auth.two-factor.wrong-code.json
+auth.two-factor.totp.json
+auth.two-factor.expired.json
+auth.two-factor.wrong-backup-code.json
+auth.two-factor.backup-code.json
+auth.two-factor.too-many-tries.json
+auth.two-factor.locked.json
+auth.two-factor.codes-spent.json
+auth.two-factor.unreadable.json
+requests/auth.sign-in.two-factor.json
+requests/auth.two-factor.totp.json
+requests/auth.two-factor.backup-code.json

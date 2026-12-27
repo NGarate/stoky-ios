@@ -31,8 +31,52 @@ struct BearerSignInTests {
             == .signedIn(token: "raw.sig%2B%3D", user: .init(id: "cmg1usr", email: "ana@example.org", name: "Ana")))
     }
 
+    static let asksForCode = #"{"twoFactorRedirect":true,"twoFactorMethods":["totp"]}"#
+    /// As it looks behind https.
+    static let challenge = "__Secure-stoky.two_factor=2fa-99UXHT1Y.eXs%2BqAxALd%3D"
+
     @Test func aSecondStepIsNotASignIn() async throws {
-        #expect(try await signIn(200, #"{"twoFactorRedirect":true,"twoFactorMethods":["totp"]}"#) == .twoStepRequired)
+        #expect(try await signIn(200, Self.asksForCode, ["x-stoky-two-factor": Self.challenge])
+            == .twoStepRequired(challenge: Self.challenge))
+        // An older server: no challenge, and the token of a session it has deleted.
+        #expect(try await signIn(200, Self.asksForCode, ["set-auth-token": "dead.sig"]) == .twoStepRequired(challenge: nil))
+    }
+
+    // MARK: The second step
+
+    private func verify(_ status: Int, _ body: String, _ headers: [String: String] = [:]) async throws -> BearerSignIn.CodeOutcome {
+        try await BearerSignIn.verify("123456", .totp, challenge: Self.challenge, on: testServer,
+                                      over: ScriptedTransport(status: status, body: body, headers: headers))
+    }
+
+    @Test(arguments: [(BearerSignIn.CodeKind.totp, "verify-totp"), (.backup, "verify-backup-code")])
+    func theCodeGoesWithTheChallengeAsItCame(_ kind: BearerSignIn.CodeKind, path: String) async throws {
+        let transport = ScriptedTransport(status: 500)
+        _ = try await BearerSignIn.verify("012345", kind, challenge: Self.challenge, on: testServer, over: transport)
+        let request = try #require(transport.requests.first)
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.absoluteString == "https://stoky.example.org/api/auth/two-factor/\(path)")
+        #expect(request.bodyJSON == ["code": "012345"])
+        let headers = Dictionary(uniqueKeysWithValues: (request.allHTTPHeaderFields ?? [:]).map { ($0.key.lowercased(), $0.value) })
+        #expect(headers == [
+            "accept": "application/json", "content-type": "application/json", "user-agent": "Stoky/1.0 (iPhone; iOS 26.0)",
+            "x-stoky-two-factor": Self.challenge,
+        ], "no Cookie, no Origin, no Authorization")
+        #expect(!request.httpShouldHandleCookies)
+    }
+
+    /// What `contracts/` has not: the limits every sign-in shares, and an answer
+    /// that is not Stoky's.
+    @Test func whatElseACodeIsAnswered() async throws {
+        #expect(try await verify(200, Self.user, ["set-auth-token": "raw.sig%3D"])
+            == .signedIn(token: "raw.sig%3D", user: .init(id: "cmg1usr", email: "ana@example.org", name: "Ana")))
+        #expect(try await verify(429, #"{"code":"RATE_LIMITED"}"#, ["Retry-After": "899"]) == .rateLimited(retryAfter: 899))
+        #expect(try await verify(503, #"{"code":"AUTH_UNAVAILABLE"}"#) == .unavailable)
+        #expect(try await verify(403, #"{"code":"INVALID_ORIGIN"}"#) == .unavailable)
+        #expect(try await verify(200, Self.user) == .unexpected(status: 200))
+        #expect(try await verify(200, "<html></html>", ["set-auth-token": "raw.sig"]) == .unexpected(status: 200))
+        #expect(try await verify(502, "Bad Gateway") == .unexpected(status: 502))
+        #expect(try await verify(400, #"{"code":"INVALID_REQUEST"}"#) == .unexpected(status: 400))
     }
 
     @Test(arguments: [(401, "INVALID_EMAIL_OR_PASSWORD"), (400, "INVALID_REQUEST"), (400, "PASSWORD_TOO_LONG"), (400, "INVALID_EMAIL")])

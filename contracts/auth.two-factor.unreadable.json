@@ -1,0 +1,11 @@
+{
+  "body": {
+    "code": "TWO_FACTOR_UNREADABLE",
+    "message": "The authenticator secret cannot be read with this server's secret"
+  },
+  "headers": {
+    "cache-control": "<redacted>",
+    "content-type": "<redacted>"
+  },
+  "status": 401
+}

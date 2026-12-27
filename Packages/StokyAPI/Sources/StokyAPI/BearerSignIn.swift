@@ -35,8 +35,10 @@ public enum BearerSignIn {
         /// Which of the two was wrong is never said, a malformed address included.
         case wrongCredentials
         /// The password was right and the account asks for a second step, which
-        /// this server cannot take from a native client: the web only.
-        case twoStepRequired
+        /// `verify` takes with this challenge: opaque, good for ten minutes, a
+        /// credential that is never stored or logged. Without one the server is
+        /// older than `x-stoky-two-factor` and only the web can sign in.
+        case twoStepRequired(challenge: String?)
         /// The address's budget, shared by everybody behind it, or the account's.
         case rateLimited(account: Bool, retryAfter: Int?)
         /// The server's limiter or its configuration is down. Try later.
@@ -47,12 +49,51 @@ public enum BearerSignIn {
         case unexpected(status: Int)
     }
 
+    /// What a code is, and the endpoint that takes it.
+    public enum CodeKind: String, Sendable {
+        case totp = "verify-totp"
+        case backup = "verify-backup-code"
+    }
+
+    public enum CodeOutcome: Equatable, Sendable {
+        case signedIn(token: String, user: User)
+        /// Wrong, or right and already used. The challenge takes four more.
+        case wrongCode
+        /// The challenge is gone: ten minutes, five wrong codes, a new password.
+        case startAgain
+        /// The address's budget, which the password step spends from too.
+        case rateLimited(retryAfter: Int?)
+        /// Ten wrong in a row, of either kind: a quarter of an hour for both.
+        case accountLocked
+        /// A day's worth of wrong authenticator codes. A backup code still works.
+        case codesSpent
+        /// The server can no longer read the authenticator's secret. A backup
+        /// code still works.
+        case unreadable
+        /// The limiter or the server's configuration.
+        case unavailable
+        case unexpected(status: Int)
+    }
+
     /// Throws only what the transport throws: the request was not answered.
     public static func signIn(_ server: ServerConfiguration, email: String, password: String,
                               over transport: any HTTPTransport) async throws -> Outcome {
         let (data, response) = try await transport.send(request(server, email: email, password: password))
         return outcome(of: data, response)
     }
+
+    /// The second step. Throws as `signIn` does.
+    public static func verify(_ code: String, _ kind: CodeKind, challenge: String, on server: ServerConfiguration,
+                              over transport: any HTTPTransport) async throws -> CodeOutcome {
+        var request = server.request(server.authEndpoint.appendingPathComponent("two-factor/\(kind.rawValue)"),
+                                     body: try JSONValue.object(["code": .string(code)]).serialized())
+        // As it came, byte for byte, and never beside a cookie, which would silence it.
+        request.setValue(challenge, forHTTPHeaderField: challengeHeader)
+        let (data, response) = try await transport.send(request)
+        return codeOutcome(of: data, response)
+    }
+
+    private static let challengeHeader = "x-stoky-two-factor"
 
     /// Whether the server has ended the session. When it has not, or this
     /// throws, the session outlives the sign-out until it expires.
@@ -82,13 +123,12 @@ public enum BearerSignIn {
         let status = response.statusCode
         let body = try? JSONValue.parse(data)
         if status == 200 {
-            if body?["twoFactorRedirect"] == true { return .twoStepRequired }
-            struct Success: Decodable { var user: User }
-            guard let token = response.value(forHTTPHeaderField: "set-auth-token"), !token.isEmpty,
-                  let success = try? JSONDecoder().decode(Success.self, from: data) else {
-                return .unexpected(status: status)
+            // First: an older server sends a token with this too, and it is dead.
+            if body?["twoFactorRedirect"] == true {
+                return .twoStepRequired(challenge: response.value(forHTTPHeaderField: challengeHeader))
             }
-            return .signedIn(token: token, user: success.user)
+            guard let (token, user) = session(in: data, response) else { return .unexpected(status: status) }
+            return .signedIn(token: token, user: user)
         }
         switch (status, body?["code"]?.stringValue) {
         case (_, "INVALID_EMAIL_OR_PASSWORD"), (_, "PASSWORD_TOO_LONG"), (_, "INVALID_EMAIL"), (_, "INVALID_REQUEST"):
@@ -99,5 +139,31 @@ public enum BearerSignIn {
         case (403, .some): return .forbidden
         default: return .unexpected(status: status)
         }
+    }
+
+    /// `SECOND_STEP_CODES` there.
+    static func codeOutcome(of data: Data, _ response: HTTPURLResponse) -> CodeOutcome {
+        let status = response.statusCode
+        if status == 200 {
+            guard let (token, user) = session(in: data, response) else { return .unexpected(status: status) }
+            return .signedIn(token: token, user: user)
+        }
+        return switch (try? JSONValue.parse(data))?["code"]?.stringValue {
+        case "INVALID_CODE", "INVALID_BACKUP_CODE": .wrongCode
+        case "INVALID_TWO_FACTOR_COOKIE", "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE": .startAgain
+        case "RATE_LIMITED": .rateLimited(retryAfter: response.retryAfter)
+        case "ACCOUNT_TEMPORARILY_LOCKED": .accountLocked
+        case "TOO_MANY_WRONG_CODES": .codesSpent
+        case "TWO_FACTOR_UNREADABLE": .unreadable
+        case "AUTH_UNAVAILABLE", "INVALID_ORIGIN", "MISSING_OR_NULL_ORIGIN": .unavailable
+        default: .unexpected(status: status)
+        }
+    }
+
+    private static func session(in data: Data, _ response: HTTPURLResponse) -> (token: String, user: User)? {
+        struct Success: Decodable { var user: User }
+        guard let token = response.value(forHTTPHeaderField: "set-auth-token"), !token.isEmpty,
+              let success = try? JSONDecoder().decode(Success.self, from: data) else { return nil }
+        return (token, success.user)
     }
 }

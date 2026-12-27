@@ -6,6 +6,10 @@
 #
 # When it is red: `bun scripts/capture-contracts.ts <stoky>`, commit what
 # changed under `contracts/`, and fix the Swift models that stop decoding.
+#
+# `contracts/UNMERGED` lists what was captured from a branch of stoky's. While
+# `master` does not answer it, that is said and is not red; once it does, it is
+# compared like the rest, and a new capture removes the list.
 name: contracts
 
 on:

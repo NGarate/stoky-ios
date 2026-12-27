@@ -7,8 +7,13 @@
  * sign-in route, as `stoky/src/__tests__/integration/bearer.test.ts` does, on
  * an empty PostgreSQL and Valkey, and writes each response body.
  *
- * Usage: bun scripts/capture-contracts.ts [path/to/stoky] [--check]
- *   --check  write nothing; exit 1 when a shape differs from the fixtures.
+ * Usage: bun scripts/capture-contracts.ts [path/to/stoky] [--check | --unmerged]
+ *   --check     write nothing; exit 1 when a shape differs from the fixtures.
+ *   --unmerged  the checkout is of a branch: write only what the server of
+ *               `contracts/COMMIT` does not answer, and list it with this commit
+ *               in `contracts/UNMERGED`. A server that does not answer those is
+ *               not drift. Capture without the flag once the branch is merged:
+ *               it renews everything and removes the list.
  *
  * The checkout needs its `node_modules` and is never written to: its HEAD (not
  * its working tree) is unpacked in a temporary directory and run there. The
@@ -19,18 +24,22 @@
  * the body (for a query, the `input` parameter) that got it. Both are written
  * with sorted keys and with ids renumbered in order of appearance; everything
  * else is as sent, except that an answer with a `Retry-After` carries it beside
- * the body as `headers`.
+ * the body as `headers`. The auth API's headers are names only, `Retry-After`
+ * aside: no token and no two-step challenge is written down. The one-time codes
+ * in `requests/auth.two-factor.*` opened an account of a database that is gone.
  */
 import { $ } from "bun";
 import { deepStrictEqual as same, ok } from "node:assert";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
+const onlyUnmerged = args.includes("--unmerged");
 const stoky = resolve(args.find((arg) => !arg.startsWith("--")) ?? join(import.meta.dir, "..", "..", "stoky"));
 const contracts = join(import.meta.dir, "..", "contracts");
+const unmergedList = join(contracts, "UNMERGED");
 
 // ---------------------------------------------------------------- shapes --
 
@@ -209,7 +218,7 @@ async function signIn(email: string) {
 /** An exchange with the auth API, which is not tRPC: its status and header names count too. */
 const exchange = (status: number, headers: Headers, body: unknown) => ({
   status,
-  headers: Object.fromEntries([...new Set(headers.keys())].map((name) => [name, "<redacted>"])),
+  headers: Object.fromEntries([...new Set(headers.keys())].map((name) => [name, name === "retry-after" ? headers.get(name) : "<redacted>"])),
   body,
 });
 
@@ -486,6 +495,74 @@ requests.set("auth.sign-out", {});
 // Last: it ends the capture's own session.
 await capture("household.endHouseholdSessions", { currentPassword: PASSWORD });
 
+// Two-step verification, on an account made after everything else, so that the
+// numbers of the other fixtures' ids do not depend on it.
+const { getAuth } = await load("lib/auth/instance.ts");
+const { hotp, totpStep } = await load("lib/auth/policy-plugin.ts");
+const { symmetricDecrypt } = await import(Bun.resolveSync("better-auth/crypto", work));
+const paula = await createTestUser({ email: "paula@example.com", name: "Paula", password: PASSWORD, householdId, role: "MEMBER" });
+const browser = new Headers({ cookie: (await signInWith({ email: paula.email, password: PASSWORD })).cookieHeader });
+const { backupCodes } = await getAuth().api.enableTwoFactor({ body: { password: PASSWORD }, headers: browser });
+const ofPaula = { where: { userId: paula.id } };
+const secret = await symmetricDecrypt({ key: (await getAuth().$context).secretConfig, data: (await prisma.twoFactor.findUniqueOrThrow(ofPaula)).secret });
+/** What the authenticator shows, `steps` half-minutes from now. A code works once and turning it on spends the present one. */
+const totp = (steps: number): string => hotp(secret, totpStep(Date.now()) + steps);
+await getAuth().api.verifyTOTP({ body: { code: totp(0) }, headers: browser });
+const wrongTotp = ["000000", "111111", "222222", "333333", "444444", "555555"].find((code) => ![-2, -1, 0, 1, 2].map(totp).includes(code))!;
+
+/** The password step: what it answers, and the challenge a client without cookies gets, if this server gives one. */
+async function challenge(): Promise<string | null> {
+  const credentials = { email: paula.email, password: PASSWORD, rememberMe: true };
+  const { status, headers, body } = await signInWith(credentials);
+  const carried = headers.get("x-stoky-two-factor");
+  if (body?.twoFactorRedirect !== true) problems.push(`a two-step account signed in without a code: ${status}`);
+  if (carried) {
+    captured.set("auth.sign-in.two-factor", exchange(status, headers, body));
+    requests.set("auth.sign-in.two-factor", credentials);
+  }
+  return carried;
+}
+
+/** A code with its challenge, captured as `auth.two-factor.<name>`; `refusal` is the code it must be refused with. */
+async function secondStep(name: string, kind: "totp" | "backup-code", carried: string | null, code: string, refusal?: string) {
+  const response: Response = await POST(
+    new Request(`${testOrigin()}/api/auth/two-factor/verify-${kind}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-stoky-two-factor": carried!, "x-forwarded-for": `198.51.100.3-${captured.size}-${name}` },
+      body: JSON.stringify({ code }),
+    }),
+  );
+  const body: any = await response.json();
+  if (body.code !== refusal) problems.push(`auth.two-factor.${name}: expected ${refusal ?? "a sign-in"}, got ${response.status}: ${JSON.stringify(body)}`);
+  const token = response.headers.get("set-auth-token");
+  if (token) tokens.push(token);
+  captured.set(`auth.two-factor.${name}`, exchange(response.status, response.headers, body));
+  if (!refusal) requests.set(`auth.two-factor.${name}`, { code });
+}
+
+const first = await challenge();
+if (first) {
+  await secondStep("wrong-code", "totp", first, wrongTotp, "INVALID_CODE");
+  await secondStep("totp", "totp", first, totp(1));
+  await secondStep("expired", "totp", first, totp(1), "INVALID_TWO_FACTOR_COOKIE");
+  const second = await challenge();
+  await secondStep("wrong-backup-code", "backup-code", second, "aaaaa-aaaaa", "INVALID_BACKUP_CODE");
+  await secondStep("backup-code", "backup-code", second, backupCodes[0]);
+
+  const third = await challenge();
+  for (let tries = 0; tries < 5; tries++) await secondStep("wrong-code", "totp", third, wrongTotp, "INVALID_CODE");
+  await secondStep("too-many-tries", "totp", third, wrongTotp, "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE");
+  // What ten wrong in a row, a day of them, and a new STOKY_SECRET leave.
+  await prisma.twoFactor.update({ ...ofPaula, data: { failedVerificationCount: 10, lockedUntil: new Date(Date.now() + 15 * 60 * 1000) } });
+  await secondStep("locked", "totp", await challenge(), wrongTotp, "ACCOUNT_TEMPORARILY_LOCKED");
+  await prisma.twoFactor.update({ ...ofPaula, data: { failedVerificationCount: 0, lockedUntil: null } });
+  process.env.RATE_LIMIT_TWO_FACTOR_CODE_ATTEMPTS = "1";
+  await secondStep("codes-spent", "totp", await challenge(), wrongTotp, "TOO_MANY_WRONG_CODES");
+  delete process.env.RATE_LIMIT_TWO_FACTOR_CODE_ATTEMPTS;
+  await prisma.twoFactor.update({ ...ofPaula, data: { secret: "$ba$9$00ff" } });
+  await secondStep("unreadable", "totp", await challenge(), wrongTotp, "TWO_FACTOR_UNREADABLE");
+}
+
 await prisma.$disconnect();
 await closeValkey();
 
@@ -522,9 +599,16 @@ const files = new Map(
 );
 
 const committed = existsSync(contracts) ? (readdirSync(contracts, { recursive: true }) as string[]).filter((name) => name.endsWith(".json")) : [];
+const [unmergedCommit, ...unmerged] = existsSync(unmergedList)
+  ? readFileSync(unmergedList, "utf8").split("\n").filter((line) => line && !line.startsWith("#"))
+  : [];
+/** Captured from a branch, and this server does not answer them yet. */
+const ahead = unmerged.filter((name) => !files.has(name));
+
 if (check) {
   const drift: string[] = [];
   for (const name of [...new Set([...committed, ...files.keys()])].sort()) {
+    if (ahead.includes(name)) continue;
     if (!files.has(name)) drift.push(`${name}\n  committed, and no longer captured`);
     else if (!committed.includes(name)) drift.push(`${name}\n  captured, and not committed`);
     else {
@@ -538,11 +622,19 @@ if (check) {
     process.exit(1);
   }
   console.log(`\n${captured.size} fixtures from stoky ${against} have the shapes of ${commit}.`);
+  if (ahead.length) console.log(`Not checked: ${ahead.length} files from ${unmergedCommit}, which is not merged, that this server does not answer.`);
+  else if (unmerged.length) console.log("contracts/UNMERGED is answered too: if this is stoky's master, capture again without --unmerged.");
 } else {
   mkdirSync(join(contracts, "requests"), { recursive: true });
-  for (const name of committed) if (!files.has(name)) rmSync(join(contracts, name));
+  if (onlyUnmerged) {
+    for (const name of files.keys()) if (committed.includes(name) && !unmerged.includes(name)) files.delete(name);
+    writeFileSync(unmergedList, `# From a commit of stoky that is not on its master yet. The rest is from COMMIT.\n${[commit, ...files.keys()].join("\n")}\n`);
+  } else {
+    for (const name of committed) if (!files.has(name) && !ahead.includes(name)) rmSync(join(contracts, name));
+    writeFileSync(join(contracts, "COMMIT"), `${commit}\n`);
+    if (!ahead.length) rmSync(unmergedList, { force: true });
+  }
   for (const [name, text] of files) writeFileSync(join(contracts, name), text);
-  writeFileSync(join(contracts, "COMMIT"), `${commit}\n`);
-  console.log(`\n${captured.size} fixtures written to ${contracts} from stoky ${commit}.`);
+  console.log(`\n${files.size} files written to ${contracts} from stoky ${commit}.`);
 }
 process.exit(0);

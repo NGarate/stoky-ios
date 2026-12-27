@@ -105,12 +105,22 @@ struct Capture: Sendable, CustomTestStringConvertible {
                 status: Int(status), body: String(decoding: try #require(captured["body"]).serialized(), as: UTF8.self),
                 headers: headers.compactMapValues(\.stringValue))
             try await expectations(transport)
+            // As in `capture`, only what was accepted is worth keeping.
             let accepted = try request(name)
-            #expect(transport.requests.first?.bodyJSON == accepted)
+            #expect(status != 200 || transport.requests.first?.bodyJSON == accepted)
         }
     }
 
-    static let all = auth + household + product + location + inventory + shopping + receipt + store + price + refusals
+    /// A code, and what `BearerSignIn` makes of the answer to it.
+    static func secondStep(_ name: String, _ kind: BearerSignIn.CodeKind, _ expected: BearerSignIn.CodeOutcome) -> Capture {
+        exchange("auth.two-factor." + name) { transport in
+            let code = try request("auth.two-factor." + name)?["code"]?.stringValue ?? "000000"
+            let outcome = try await BearerSignIn.verify(code, kind, challenge: "c", on: testServer, over: transport)
+            #expect(outcome == expected)
+        }
+    }
+
+    static let all = auth + twoStep + household + product + location + inventory + shopping + receipt + store + price + refusals
 }
 
 private func id(_ number: Int) -> String { "cfixture" + String(repeating: "0", count: 17 - "\(number)".count) + "\(number)" }
@@ -121,7 +131,26 @@ private func replay(_ number: Int) -> Replayable {
 }
 private let password = "cocina despensa nevera"
 
+private let paula = BearerSignIn.CodeOutcome.signedIn(
+    token: "<redacted>", user: .init(id: id(56), email: "paula@example.com", name: "Paula"))
+
 private extension Capture {
+    @List static var twoStep: [Capture] {
+        exchange("auth.sign-in.two-factor") { transport in
+            let outcome = try await BearerSignIn.signIn(testServer, email: "paula@example.com", password: password, over: transport)
+            #expect(outcome == .twoStepRequired(challenge: "<redacted>"))
+        }
+        secondStep("totp", .totp, paula)
+        secondStep("backup-code", .backup, paula)
+        secondStep("wrong-code", .totp, .wrongCode)
+        secondStep("wrong-backup-code", .backup, .wrongCode)
+        secondStep("expired", .totp, .startAgain)
+        secondStep("too-many-tries", .totp, .startAgain)
+        secondStep("locked", .totp, .accountLocked)
+        secondStep("codes-spent", .totp, .codesSpent)
+        secondStep("unreadable", .totp, .unreadable)
+    }
+
     @List static var auth: [Capture] {
         exchange("auth.sign-in") { transport in
             let outcome = try await BearerSignIn.signIn(testServer, email: "olivia@example.com", password: password, over: transport)
