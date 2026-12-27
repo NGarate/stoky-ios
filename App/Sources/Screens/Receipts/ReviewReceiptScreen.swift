@@ -177,9 +177,12 @@ private struct ReceiptSteps: View {
         Text(String(step))
             .font(.stokySmallMedium)
             .foregroundStyle(isCurrent ? Color.stokyPrimaryForeground : isDone ? Color.stokyPrimary : Color.stokyMutedForeground)
-            .padding(Spacing.s)
+            .padding(.horizontal, Spacing.s)
             .frame(minWidth: 32, minHeight: 32)
-            .background(isCurrent ? Color.stokyPrimary : isDone ? Color.stokyAccent : Color.stokyMuted, in: Circle())
+            // Around the taller side: a large digit is taller than it is wide.
+            .background {
+                Circle().fill(isCurrent ? Color.stokyPrimary : isDone ? Color.stokyAccent : Color.stokyMuted).scaledToFill()
+            }
     }
 }
 
