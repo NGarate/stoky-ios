@@ -69,6 +69,108 @@
         }
       }
     },
+    "inventory.addRefused": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta cuenta no puede añadir existencias"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account cannot add stock"
+          }
+        }
+      }
+    },
+    "inventory.addRefusedBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede mirar, apuntar lo que se usa y añadir cosas a la lista de la compra. Díselo a alguien que administre el hogar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It can look, record what is used and add things to the shopping list. Ask someone who manages the household."
+          }
+        }
+      }
+    },
+    "inventory.expiryChoose": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir fecha"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a date"
+          }
+        }
+      }
+    },
+    "inventory.expiryClear": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar la fecha"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the date"
+          }
+        }
+      }
+    },
+    "inventory.noteTooLong": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nota es demasiado larga. Como mucho, 1000 caracteres."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The note is too long. 1000 characters at most."
+          }
+        }
+      }
+    },
+    "inventory.tooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es demasiado. Como mucho, un millón."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is too much. One million at most."
+          }
+        }
+      }
+    },
     "permission.adminReason": {
       "extractionState": "manual",
       "localizations": {
